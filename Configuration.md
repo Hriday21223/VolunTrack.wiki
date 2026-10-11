@@ -89,5 +89,5 @@ Without the Cloudflare variables a school can still claim a domain and prove own
 | Variable | Purpose |
 | --- | --- |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | seeds an admin account on boot, only if it doesn't already exist |
-| `MFA_GRACE_DAYS` | days an existing admin/school/staff/org account gets to set up TOTP before sign-in requires it. Default 21. Not in `.env.example` |
+| `MFA_GRACE_DAYS` | days an existing admin/school/staff/org account gets to set up TOTP before sign-in requires it. Default 21 |
 | `VITE_HERE_API_KEY` | HERE Technologies key for location search in Log Hours. Falls back to Nominatim/OSM. Ships in the bundle — restrict it by domain in the HERE console |
