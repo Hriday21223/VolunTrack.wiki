@@ -50,6 +50,8 @@ A school configures an OIDC connection to its own identity provider (Google Work
 
 `verifyTurnstile()` guards registration, the contact form, password login, and sync-PIN login. It is a no-op unless both `TURNSTILE_SECRET_KEY` and `VITE_TURNSTILE_SITE_KEY` are set. The app origins are allowed as Turnstile widget hostnames, so the CAPTCHA works inside the apps. When you add the check to an endpoint, add the widget to its form in the same change.
 
+The widget (`src/components/Turnstile.jsx`) renders with `size: 'flexible'`, so it fills the width of whatever form it sits in rather than Cloudflare's fixed 300px (since v0.4.1).
+
 ## Audit trail
 
 `audit_events` is an append-only record of **access** to student data, not just changes (`server/audit.js`).
