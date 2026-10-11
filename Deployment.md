@@ -4,7 +4,7 @@ The frontend and backend deploy separately. `DEPLOYMENT.md` in the repo has the 
 
 | Piece | Where | URL |
 | --- | --- | --- |
-| Backend | Render (free tier) | `https://voluntrack-backend.onrender.com` |
+| Backend | Render (free tier) | `https://voluntrack-backend-frrh.onrender.com` |
 | Frontend | Vercel | `https://volunteer-track-two.vercel.app` |
 | Database | managed Postgres (Neon) | — |
 
