@@ -24,7 +24,7 @@ Config is `capacitor.config.json`. Build output in the native folders is gitigno
 - **Never ask for a permission on page load in the app.** Only on the tap that needs it — e.g. notifications are requested on the Reminders page's Allow button.
 - A new device permission needs an `Info.plist` usage string and an `AndroidManifest.xml` entry.
 - **Never resolve a promise to a Capacitor plugin object** (e.g. `return (await import(...)).Plugin` from an async function). The plugin proxy throws on the `.then` probe and the app renders blank. Return the module instead.
-- The privacy disclosures live in three places that **must agree**: `src/pages/Privacy.jsx`, `ios/App/App/PrivacyInfo.xcprivacy`, and the Data safety / App Privacy answers in `docs/STORE_LISTING.md`. If a change collects something new, update all three.
+- The privacy disclosures live in three places that **must agree**: `src/pages/Privacy.jsx`, `ios/App/App/PrivacyInfo.xcprivacy`, and the Data safety / App Privacy answers in `docs/STORE_LISTING.md`. If a change collects something new, update all three. Since v0.5.0 they also disclose the sign-up platform (whether an account was created on the website, Android or iPhone), used only for the admin's sign-up counts; the manifest entry ships with the next iOS build.
 
 ## Building
 

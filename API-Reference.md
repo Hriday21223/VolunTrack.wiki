@@ -11,7 +11,7 @@ Mount points, in order, from `server.js`:
 /api/organization  /api/logs          /api/parent        /api/contact
 /api/reviews       /api/invoices      /api/settings      /api/status
 /api/tenant        /api/reminders     /api/audit         /api/storage
-/api/transcript    /api/requirements  /api/referral
+/api/transcript    /api/requirements  /api/referral      /api/stats
 ```
 
 `/api/auth/sso` and `/api/auth/passkey` must stay ahead of `/api/auth`. Source of truth is `server/routes/*.js` — this page is an inventory, not a schema reference.
@@ -149,6 +149,10 @@ A school's own S3-compatible bucket. Requires `APP_ENCRYPTION_KEY`.
 ## `/api/referral` — `server/routes/referral.js`
 
 `GET /mine` (school, school_staff, org). Admin: `GET /admin/list`, `POST /admin/link`, `DELETE /admin/:id` (void, only while pending or earned), `POST /admin/send-invites` (two-step with `dryRun`, one email per recipient).
+
+## `/api/stats` — `server/routes/stats.js`
+
+`GET /admin/signups` (admin) — how many people have registered: `total`, `last7Days`, `last30Days`, `byRole`, `byPlatform` (`web`/`android`/`ios`/`unknown`), `weekly` (last 12 weeks), `activeLast30Days` (accounts that logged hours), `schools`, `organizations`. **Counts only**, never a name or an email, so it records no audit event. Admin accounts and `@test.com` fixtures are left out of every number and reported as `excluded`.
 
 ## `/api/settings` — `server/routes/settings.js`
 

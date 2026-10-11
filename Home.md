@@ -4,7 +4,7 @@ A volunteer hour tracker for students, schools, and community organizations. Log
 
 The app is usable with **no backend at all** — everything persists to `localStorage`. Running the Express + Postgres backend adds accounts, school/organization dashboards, public volunteer tasks, hour verification, and everything school-specific.
 
-Current version: **v0.4.1**.
+Current version: **v0.5.0**.
 
 ## Pages
 
@@ -51,7 +51,7 @@ npm run backend   # http://localhost:10000 — optional API; Vite proxies /api t
 
 **Parents** — linked to students, with an opt-out weekly email digest.
 
-**Admin** — school/org approval, pricing, invoices and the join offer, referrals, review moderation, contact replies, status-page incidents, and a Blueprint tab linking reference pages.
+**Admin** — school/org approval, pricing, invoices and the join offer, referrals, review moderation, contact replies, status-page incidents, a Users tab counting sign-ups (by website, Android or iPhone, by role and by week), and a Blueprint tab linking reference pages.
 
 **Security** — required TOTP for admin, school, staff and org accounts; passkeys as a second step; Cloudflare Turnstile on sign-up and sign-in; an append-only audit trail of reads of student data.
 

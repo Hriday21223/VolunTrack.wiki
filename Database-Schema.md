@@ -18,7 +18,7 @@ Practical consequences:
 
 | Table | Holds |
 | --- | --- |
-| `users` | all accounts; `role` constrained to the seven roles. `password_hash` is nullable because SSO users have none; `mfa_required_at` is the TOTP enrolment deadline |
+| `users` | all accounts; `role` constrained to the seven roles. `password_hash` is nullable because SSO users have none; `mfa_required_at` is the TOTP enrolment deadline; `signup_platform` (`web`/`android`/`ios`) is where the account was self-registered, derived from the request `Origin` by `server/platform.js` and `NULL` for accounts nobody self-registered (school-added students, SSO accounts, anything older than v0.5.0) |
 | `schools` | schools; `organization_id` links to an owning org. Also `requirements` (JSONB policy), `referral_code`, `brand_logo_url`, `brand_color`, `payment_status` |
 | `organizations` | multi-school organizations, with the same `requirements`, referral and branding columns |
 | `school_invites`, `organization_invites` | pending invitations, redeemed by token |

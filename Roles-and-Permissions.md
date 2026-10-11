@@ -16,7 +16,7 @@ CHECK (role IN ('admin','school','school_staff','student','volunteer','parent','
 | `school` | the school's owning account | everything `school_staff` can do, plus: create and remove staff, set requirements, change the school code, set branding, attach a storage bucket, submit payment |
 | `school_staff` | a teacher or coordinator at that school | manage students, accept or decline transfers, review uploads, verify hours, post public tasks, message students, run hour reports, manage SSO and custom domains |
 | `org` | an organization owning multiple schools | invite schools, list its schools, set org-wide requirements, branding, SSO, domains and storage, view invoices and referrals |
-| `admin` | cross-cutting operator | approve schools and orgs; set pricing, due dates and payment status; issue invoices; manage the join offer and referrals; moderate reviews; reply to contact threads; manage status-page incidents, office hours, payment instructions and Blueprint links; read the audit trail |
+| `admin` | cross-cutting operator | approve schools and orgs; set pricing, due dates and payment status; issue invoices; manage the join offer and referrals; moderate reviews; reply to contact threads; manage status-page incidents, office hours, payment instructions and Blueprint links; see sign-up counts on the Users tab; read the audit trail |
 
 **Two-factor is required** for `admin`, `school`, `school_staff` and `org` (`MFA_REQUIRED_ROLES` in `server/auth.js`). SSO accounts are exempt, since their school's identity provider owns MFA. See [Sign-in and Security](Sign-in-and-Security).
 
