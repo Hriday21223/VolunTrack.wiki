@@ -4,7 +4,7 @@
 
 ## The migration convention
 
-Tables are created with `CREATE TABLE IF NOT EXISTS`, and changes are additive `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` statements run at startup. A few constraints are reconciled explicitly — the `users_role_check` role constraint is dropped and recreated on boot so the allowed role set stays in sync with the code.
+Tables are created with `CREATE TABLE IF NOT EXISTS`, and changes are additive `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` statements run at startup. A few constraints are reconciled explicitly — the `users_role_check` role constraint is dropped and recreated on boot so the allowed role set stays in sync with the code. Generated codes such as `account_code` and `referral_code` are backfilled on boot for older rows.
 
 Practical consequences:
 
@@ -18,22 +18,49 @@ Practical consequences:
 
 | Table | Holds |
 | --- | --- |
-| `users` | all accounts; `role` constrained to the seven roles |
-| `schools` | schools; `organization_id` links to an owning org |
-| `organizations` | multi-school organizations |
+| `users` | all accounts; `role` constrained to the seven roles. `password_hash` is nullable because SSO users have none; `mfa_required_at` is the TOTP enrolment deadline |
+| `schools` | schools; `organization_id` links to an owning org. Also `requirements` (JSONB policy), `referral_code`, `brand_logo_url`, `brand_color`, `payment_status` |
+| `organizations` | multi-school organizations, with the same `requirements`, referral and branding columns |
 | `school_invites`, `organization_invites` | pending invitations, redeemed by token |
+| `school_transfers` | a student's request to move schools, decided by the receiving school |
 | `parent_child_links` | parent ↔ student relationships |
-| `tenant_domains` | custom domains mapped to a tenant |
 
 **Hours and tasks**
 
 | Table | Holds |
 | --- | --- |
-| `logs` | volunteer hour entries |
+| `logs` | volunteer hour entries. `custom_fields` holds answers to school-defined fields; `proof_storage_id` + `proof_key` point at a file in the school's bucket; `import_source_id` + `import_attestation` track hours brought in from a signed transcript. Signature *flags* (`student_signed`, `supervisor_signed_in_person`, `form_submitted`) and the task organizer's `organizer_signature` — a student's or in-person supervisor's drawing never reaches the server |
 | `goals` | goal definitions |
-| `supervisor_verifications` | the hour-verification workflow |
+| `supervisor_verifications` | emailed-link verification: status, the supervisor's drawn signature, and `delivery` (`voluntrack` mailed it, or `student` sent it themselves) |
 | `public_tasks`, `public_task_signups` | published volunteer opportunities, with attendance tracking |
-| `pdf_uploads` | student-submitted PDFs and their review state |
+| `public_task_reminder_sends` | idempotency for the daily task reminder email |
+| `pdf_uploads` | student documents and their review state. New uploads hold a pointer (`storage_id`, `object_key`); `file_data` (base64) remains only for schools without a bucket |
+
+**Reminders**
+
+| Table | Holds |
+| --- | --- |
+| `reminders` | server copy of a user's reminders, synced from the client |
+| `push_subscriptions` | Web Push endpoints per browser |
+| `reminder_sends` | idempotency so one occurrence is pushed once |
+
+**Security**
+
+| Table | Holds |
+| --- | --- |
+| `passkeys` | WebAuthn credentials — public keys only |
+| `webauthn_challenges` | single-use challenges, deleted when checked, pass or fail |
+| `audit_events` | append-only record of reads of student data. Only the retention prune may delete rows. Actor FKs are `ON DELETE SET NULL`, so `actor_role` and `actor_hash` survive account deletion |
+| `sso_connections` | per-school OIDC connections; client secrets encrypted via `server/secrets.js` |
+| `sso_email_domains` | verified email domains routed to a connection |
+| `sso_auth_states`, `sso_login_codes` | short-lived handshake state |
+
+**Tenants**
+
+| Table | Holds |
+| --- | --- |
+| `tenant_domains` | custom domains claimed by a school or org, with verification and certificate status |
+| `tenant_storage` | a school's or org's S3-compatible bucket config; credentials encrypted. Only `active` after a passing test round trip |
 
 **Communication**
 
@@ -41,8 +68,8 @@ Practical consequences:
 | --- | --- |
 | `school_messages` | school → student messaging |
 | `admin_notifications` | admin-originated notices |
-| `contact_messages` | contact-form threads, including inbound webhook replies |
-| `reviews` | moderation queue behind the public testimonials on `About.jsx` |
+| `contact_messages` | contact-form threads, including inbound webhook replies and an optional `coupon_code` hint |
+| `reviews` | moderation queue behind the public testimonials |
 | `parent_digest_sends` | idempotency for the weekly digest, keyed `(parent_id, week_start)` |
 | `status_subscribers`, `incidents` | the public status page |
 
@@ -50,16 +77,11 @@ Practical consequences:
 
 | Table | Holds |
 | --- | --- |
-| `invoices`, `payment_events` | billing records and their history |
-| `site_settings` | global settings, e.g. office hours |
-
-**SSO**
-
-| Table | Holds |
-| --- | --- |
-| `sso_connections` | per-school OIDC connections; client secrets encrypted via `server/secrets.js` |
-| `sso_email_domains` | verified email domains routed to a connection |
-| `sso_auth_states`, `sso_login_codes` | short-lived handshake state |
+| `invoices` | billing records. `amount` is what is owed; `subtotal`, `discount_percent`, `discount_label` and `discount_code` are frozen on the row. `discount_code` is also the join offer's redemption ledger |
+| `payment_events` | invoice and payment history |
+| `referrals` | one row per referred customer: `pending` → `earned` → `redeemed`, with `percent_off` frozen |
+| `referral_invite_sends` | who has been mailed the referral offer, so a second send skips them |
+| `site_settings` | global settings: office hours, payment instructions, the `promo_offer`, Blueprint links |
 
 ## Digest opt-out
 

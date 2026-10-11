@@ -10,19 +10,22 @@ CHECK (role IN ('admin','school','school_staff','student','volunteer','parent','
 
 | Role | Who it is | Can do |
 | --- | --- | --- |
-| `student` | a student tracking hours toward a school requirement | log hours, upload proof PDFs, sign up for public tasks, generate a child link code for a parent |
-| `volunteer` | a community volunteer, not tied to a school | log hours, sign up for public tasks |
-| `parent` | linked to one or more student accounts | view children's progress, receive the weekly digest, unlink a child |
-| `school` | the school's owning account | manage students and staff, create staff accounts, review PDF uploads, verify hours, post public tasks, message students, submit payment confirmation |
-| `school_staff` | a teacher or coordinator at that school | same as `school` minus staff management and payment |
-| `org` | an organization owning multiple schools | invite schools, list its schools, view invoices |
-| `admin` | cross-cutting operator | approve schools and orgs, set pricing/due dates/payment status, issue invoices, moderate reviews, reply to contact threads, manage status-page incidents and office hours |
+| `student` | a student tracking hours toward a school requirement | log hours under the school's rules, upload proof, sign up for public tasks, join a school by code or request a transfer, export and import a signed transcript, generate a link code for a parent |
+| `volunteer` | a community volunteer, not tied to a school | log hours, sign up for public tasks, export and import a signed transcript |
+| `parent` | linked to one or more student accounts | view children's progress, receive or opt out of the weekly digest, unlink a child |
+| `school` | the school's owning account | everything `school_staff` can do, plus: create and remove staff, set requirements, change the school code, set branding, attach a storage bucket, submit payment |
+| `school_staff` | a teacher or coordinator at that school | manage students, accept or decline transfers, review uploads, verify hours, post public tasks, message students, run hour reports, manage SSO and custom domains |
+| `org` | an organization owning multiple schools | invite schools, list its schools, set org-wide requirements, branding, SSO, domains and storage, view invoices and referrals |
+| `admin` | cross-cutting operator | approve schools and orgs; set pricing, due dates and payment status; issue invoices; manage the join offer and referrals; moderate reviews; reply to contact threads; manage status-page incidents, office hours, payment instructions and Blueprint links; read the audit trail |
+
+**Two-factor is required** for `admin`, `school`, `school_staff` and `org` (`MFA_REQUIRED_ROLES` in `server/auth.js`). SSO accounts are exempt, since their school's identity provider owns MFA. See [Sign-in and Security](Sign-in-and-Security).
 
 ## How entities relate
 
-- `organizations` own many `schools` via `schools.organization_id`. An `org` account manages its schools' invites.
+- `organizations` own many `schools` via `schools.organization_id`. An `org` account manages its schools' invites, and its requirements are inherited by schools that don't override them.
 - `school` and `school_staff` accounts manage their own students and staff.
-- `parent` accounts link to student accounts through `parent_child_links`. The flow is student-initiated: the student generates a code (`GET`/`POST /api/parent/child-link-code`) and the parent redeems it (`POST /api/parent/link`).
+- Only `student` accounts join a school by code (`POST /api/school/join`). A student already at a school can request a transfer; only the **receiving** school accepting it moves `school_id`, and the student's logs travel with the account.
+- `parent` accounts link to students through `parent_child_links`. The flow is student-initiated: the student generates a code (`GET`/`POST /api/parent/child-link-code`) and the parent redeems it (`POST /api/parent/link`).
 - `admin` cuts across everything.
 
 ## Where gating lives
@@ -33,19 +36,23 @@ Per route, via `requireAuth(...roles)` from `server/auth.js`. Some representativ
 requireAuth()                              // any authenticated user
 requireAuth('admin')                       // admin-only
 requireAuth('school', 'school_staff')      // school-side staff
-requireAuth('school')                      // school owner only — e.g. staff creation, payment
-requireAuth('org')                         // organization-only
-requireAuth('parent')                      // parent-only
-requireAuth('student')                     // student-only — e.g. child link codes
-requireAuth('school', 'school_staff', 'org', 'admin')  // SSO connection management
+requireAuth('school')                      // school owner only — staff, requirements, payment
+requireAuth('school', 'org')               // branding writes, storage bucket config
+requireAuth('student', 'volunteer')        // transcript export and import
+requireAuth('school', 'school_staff', 'org', 'admin')  // SSO connections, custom domains, audit trail, hour reports
 ```
 
-A handful of routes are deliberately public and unauthenticated: registration, invite lookup by token, `GET /api/school/info`, `GET /api/reviews/public`, `GET /api/status/health`, incident listing, status subscription, and the two-step digest unsubscribe. Several of those public **write** endpoints are additionally guarded by `verifyTurnstile()`.
+School-side management routes add **`requirePaidSchool`**, which returns 403 until the school's `payment_status` is `paid`. It reads the status fresh from the database, so a payment change takes effect immediately.
 
-## Notes on hour verification
+Public, unauthenticated routes include: registration, sign-in and second-step challenges, invite lookup by token, `GET /api/school/info`, `GET /api/reviews/public`, `GET /api/settings/office-hours` and `/promo`, `GET /api/status/ping`, `/health` and `/incidents`, status subscription, `GET /api/tenant/by-host`, `GET /api/transcript/keys` and `POST /verify`, the supervisor verification link, and the two-step digest unsubscribe. Several public **write** endpoints also run `verifyTurnstile()`.
 
-Hour verification (`supervisor_verifications`, `POST /api/school/students/:studentId/logs/:logId/verify`) has some hard-won rules baked in:
+Scheduled endpoints under `/internal/` are gated by an `x-cron-key` header matched against `CRON_SECRET`, not by a role.
+
+## Hour verification
+
+See [Hours and Signatures](Hours-and-Signatures) for the full flow. The rules that matter for permissions:
 
 - A supervisor's **rejection is final** — an organizer cannot approve over it.
 - A stale supervisor link cannot overwrite an organizer's decision.
+- A student signed in as themselves cannot approve their own hours, even holding the link.
 - Organizer-logged task hours are marked approved on creation.

@@ -1,33 +1,44 @@
 # API Reference
 
-All routes are mounted under `/api`. Auth is per-route via `requireAuth(...)` — see [Roles and Permissions](Roles-and-Permissions). Routes marked **public** have no `requireAuth`; ones marked 🛡️ additionally run `verifyTurnstile()`.
+All routes are mounted under `/api`. Auth is per-route via `requireAuth(...)` — see [Roles and Permissions](Roles-and-Permissions). Routes marked **public** have no `requireAuth`; ones marked 🛡️ also run `verifyTurnstile()`; 💳 means `requirePaidSchool` too; ⏱ means a scheduled endpoint gated by `x-cron-key` vs `CRON_SECRET`.
 
 Nearly every route also carries `requireDb`, so it returns 503 when `DATABASE_URL` is unset.
 
-Mount points, from `server.js`:
+Mount points, in order, from `server.js`:
 
 ```
-/api/auth/sso   /api/auth       /api/school     /api/organization
-/api/logs       /api/parent     /api/contact    /api/reviews
-/api/invoices   /api/settings   /api/status     /api/tenant
+/api/auth/sso      /api/auth/passkey  /api/auth          /api/school
+/api/organization  /api/logs          /api/parent        /api/contact
+/api/reviews       /api/invoices      /api/settings      /api/status
+/api/tenant        /api/reminders     /api/audit         /api/storage
+/api/transcript    /api/requirements  /api/referral
 ```
 
-Source of truth is `server/routes/*.js`. This page is an inventory, not a schema reference.
+`/api/auth/sso` and `/api/auth/passkey` must stay ahead of `/api/auth`. Source of truth is `server/routes/*.js` — this page is an inventory, not a schema reference.
 
 ## `/api/auth` — `server/routes/auth.js`
 
 | Method + path | Auth |
 | --- | --- |
 | `POST /register` | public 🛡️ |
-| `POST /login` | public |
-| `POST /sync-pin-auth`, `POST /sync-login` | public |
-| `GET /me` | any user |
-| `PATCH /profile`, `PUT /password`, `PUT /sync-pin` | any user |
+| `POST /login` | public 🛡️ — may answer with a second-factor step or a TOTP enrolment requirement instead of a token |
+| `POST /sync-pin-auth` | public |
+| `POST /sync-login` | public 🛡️ |
+| `GET /me`, `PATCH /profile`, `PUT /password`, `PUT /sync-pin` | any user |
+| `DELETE /account` | any user — deletes the account server-side |
 | `POST /grant-admin` | any user |
-| `POST /totp/setup`, `POST /totp/verify-setup`, `POST /totp/disable` | any user |
+| `POST /totp/setup`, `POST /totp/verify-setup` | any user, or an enrolment token |
+| `POST /totp/disable` | any user |
 | `POST /totp/challenge`, `POST /totp/backup-recovery` | public |
 
 Auth routes use a stricter `authLimiter`.
+
+## `/api/auth/passkey` — `server/routes/passkeys.js`
+
+| Method + path | Auth |
+| --- | --- |
+| `GET /`, `POST /register/options`, `POST /register/verify`, `DELETE /:id` | any user (removing needs the password) |
+| `POST /challenge/options`, `POST /challenge/verify` | public — second step after a password |
 
 ## `/api/auth/sso` — `server/routes/authSso.js`
 
@@ -44,21 +55,23 @@ OIDC school SSO. Requires `APP_ENCRYPTION_KEY`, else 503.
 
 The largest router. Grouped by concern:
 
-**Registration and joining** — `POST /register` (public 🛡️), `GET /invite/:token` (public), `POST /join` (any user), `GET /info` (public).
+**Registration and joining** — `POST /register` (public 🛡️), `GET /invite/:token` (public), `GET /info` (public), `POST /join` (student), `PATCH /code` (school).
 
-**Roster** — `GET /students`, `POST /add-student`, `GET /staff` (school + school_staff); `POST /staff`, `DELETE /staff/:id` (school only).
+**Transfers** — `GET`/`DELETE /transfer/mine` (student); `GET /transfers`, `POST /transfers/:id/decide` (school, school_staff 💳).
 
-**PDF uploads** — `POST /upload` (student, admin), `GET /pdfs`, `GET /pdf/:id` (any user), `PATCH /pdf/:id/review` (school, school_staff).
+**Roster** — `GET /students`, `POST /add-student`, `GET /staff` (school, school_staff 💳); `POST /staff`, `DELETE /staff/:id` (school 💳).
 
-**Public tasks** — `POST`/`GET /public-tasks`, `POST /public-tasks/:id/signup`, `POST /public-tasks/:id/approve/:userId`, `POST /public-tasks/:id/reject/:userId`, `GET /public-tasks/mine`, `GET /public-tasks/signups/mine`, `POST /public-tasks/:id/log-hours`, `POST /public-tasks/:id/log-hours-batch`, `GET /public-tasks/:id/logs`, `POST /public-tasks/:id/attendance/:userId`.
+**Documents** — `POST /upload` (student, admin), `GET /pdfs`, `GET /pdf/:id` (any user), `PATCH /pdf/:id/review` (school, school_staff 💳).
+
+**Public tasks** — `POST`/`GET /public-tasks`, `PATCH /public-tasks/:id`, `POST /public-tasks/:id/{signup,status,cancel,message}`, `POST /public-tasks/:id/approve/:userId`, `POST /public-tasks/:id/reject/:userId`, `GET /public-tasks/mine`, `GET /public-tasks/mine/report`, `GET /public-tasks/signups/mine`, `POST /public-tasks/:id/log-hours`, `POST /public-tasks/:id/log-hours-batch`, `GET /public-tasks/:id/logs`, `POST /public-tasks/:id/attendance/:userId` — all signed-in, ownership checked in the handler. `POST /public-tasks/internal/run-reminders` ⏱.
 
 **Verification** — `GET /my-students`, `POST /students/:studentId/logs/:logId/verify`.
 
-**Messaging** — `POST /messages` (school, school_staff), `GET /messages` (any user).
+**Messaging and reports** — `POST /messages` (school, school_staff 💳), `GET /messages` (any user), `GET /reports/hours?from=&to=&approvedOnly=` (school, school_staff, org, admin).
 
 **Payment** — `POST /submit-payment-confirmation` (school).
 
-**Admin** — `GET /admin/list`, `GET /admin/organizations`, `GET /admin/submissions`, `PATCH /admin/:id/{notes,price,payment,due-date}`, `POST /admin/invite`, `GET /admin/invites`, `POST /admin/invite/:id/resend`, `DELETE /admin/invite/:id`, `DELETE /admin/:id`, `POST /admin/notify-payment`, `POST /admin/notify-school/:schoolId`. `GET /admin/notifications` is open to any authenticated user.
+**Admin** — `GET /admin/list`, `GET /admin/organizations`, `GET /admin/submissions`, `PATCH /admin/:id/{notes,price,payment,due-date}`, `POST /admin/invite`, `GET /admin/invites`, `POST /admin/invite/:id/resend`, `DELETE /admin/invite/:id`, `DELETE /admin/:id`, `POST /admin/notify-payment`, `POST /admin/notify-school/:schoolId`, `GET /admin/pdf-drain-status`, `POST /admin/drain-pdf-uploads`. `GET /admin/notifications` is open to any signed-in user.
 
 ## `/api/organization` — `server/routes/organization.js`
 
@@ -73,7 +86,11 @@ The largest router. Grouped by concern:
 
 ## `/api/logs` — `server/routes/logs.js`
 
-`POST /`, `PATCH /:id`, `DELETE /:id`, `GET /:userId` — all `requireAuth()`, with ownership checked inside the handler.
+`POST /`, `PATCH /:id`, `DELETE /:id`, `GET /:userId`, `GET /:userId/organizer-signatures` — all `requireAuth()`, with ownership checked inside the handler. `POST` and `PATCH` apply the school's requirements through the shared validator.
+
+## `/api/requirements` — `server/routes/requirements.js`
+
+`GET /mine` (any user — the resolved policy for the caller). `GET /school` (school, school_staff), `PUT /school` (school). `GET`/`PUT /organization` (org).
 
 ## `/api/parent` — `server/routes/parent.js`
 
@@ -81,17 +98,45 @@ The largest router. Grouped by concern:
 | --- | --- |
 | `GET`/`POST /child-link-code` | student |
 | `POST /link`, `GET /children`, `DELETE /children/:childId` | parent |
-| `POST /internal/run-weekly-digest` | `x-cron-key` header vs `CRON_SECRET` |
+| `GET`/`PATCH /digest-preference` | parent |
+| `POST /internal/run-weekly-digest` | ⏱ |
 | `POST /admin/send-weekly-digest` | admin — `{ weekStart?, parentId?, force?, dryRun? }` |
 | `GET`/`POST /digest/unsubscribe/:token` | public, two-step |
 
 The unsubscribe is deliberately split: `GET` renders a confirm page, the state change happens on `POST`, so mail scanners can't opt a parent out by prefetching.
 
+## `/api/reminders` — `server/routes/reminders.js`
+
+`GET /config` (public — whether Web Push is configured). `POST /subscribe`, `POST /unsubscribe`, `PUT /sync` (any user). `POST /internal/run-due` ⏱, called every 15 minutes by `reminder-push.yml`.
+
+## `/api/storage` — `server/routes/storage.js`
+
+A school's own S3-compatible bucket. Requires `APP_ENCRYPTION_KEY`.
+
+| Method + path | Auth |
+| --- | --- |
+| `GET /config` | school, school_staff, org |
+| `PUT /config`, `POST /test`, `DELETE /config` | school, org |
+| `POST /upload-url` | any user — the server picks the key under `students/<userId>/` |
+| `GET /download-url/:logId` | any user, access checked — audited |
+
+## `/api/tenant` — `server/routes/tenant.js`
+
+`GET /by-host` (public) — resolves a custom domain to its school and branding. `GET`/`POST /domains`, `POST /domains/:id/verify`, `POST /domains/:id/refresh`, `DELETE /domains/:id` (school, school_staff, org, admin). `GET /branding` (school, school_staff, org), `PUT /branding` (school, org).
+
+## `/api/transcript` — `server/routes/transcript.js`
+
+`POST /` (student, volunteer — export). `POST /import` (student, volunteer). `GET /keys`, `POST /verify` (public). Export and import return 503 without `TRANSCRIPT_SIGNING_KEY`.
+
+## `/api/audit` — `server/routes/audit.js`
+
+`GET /` (school, school_staff, org, admin — scoped to the caller's tenant). `POST /internal/prune` ⏱, weekly via `audit-prune.yml`.
+
 ## `/api/contact` — `server/routes/contact.js`
 
-`POST /` (public 🛡️). Admin thread management: `GET /admin/threads`, `GET /admin/threads/:id/messages`, `POST /admin/threads/:id/reply`, `DELETE /admin/threads/:id`.
+`POST /` (public 🛡️). `GET /verify-account/:code` (public — checks an account ID typed into the form). Admin thread management: `GET /admin/threads`, `GET /admin/threads/:id/messages`, `POST /admin/threads/:id/reply`, `DELETE /admin/threads/:id`.
 
-`POST /api/contact/inbound` is mounted **before** `express.json` in `server.js`, using `express.raw()`, because it verifies a Resend/svix webhook signature over the raw body.
+`POST /api/contact/inbound` is mounted **before** `express.json`, using `express.raw()`, because it verifies a Resend/svix webhook signature over the raw body.
 
 ## `/api/reviews` — `server/routes/reviews.js`
 
@@ -99,20 +144,34 @@ The unsubscribe is deliberately split: `GET` renders a confirm page, the state c
 
 ## `/api/invoices` — `server/routes/invoices.js`
 
-`POST /admin`, `GET /admin/:entityType/:entityId/history`, `PATCH /admin/:id` (admin). `GET /mine` (school, school_staff, org).
+`POST /admin`, `GET /admin/:entityType/:entityId/promo`, `GET /admin/:entityType/:entityId/history`, `PATCH /admin/:id` (admin). `GET /mine` (school, school_staff, org).
+
+## `/api/referral` — `server/routes/referral.js`
+
+`GET /mine` (school, school_staff, org). Admin: `GET /admin/list`, `POST /admin/link`, `DELETE /admin/:id` (void, only while pending or earned), `POST /admin/send-invites` (two-step with `dryRun`, one email per recipient).
 
 ## `/api/settings` — `server/routes/settings.js`
 
-`GET /office-hours` (public), `PATCH /office-hours` (admin).
+| Method + path | Auth |
+| --- | --- |
+| `GET /office-hours` | public |
+| `GET /promo` | public — the current join offer, or `null`; never shows usage |
+| `GET /payment-instructions` | school, school_staff, org, admin |
+| `PATCH /office-hours`, `PATCH /payment-instructions`, `GET /promo/admin`, `PATCH /promo`, `GET`/`PUT /blueprint-docs` | admin |
 
 ## `/api/status` — `server/routes/status.js`
 
-`GET /health` (public, no DB required), `GET /incidents` (public), `POST /subscribe` and the `GET /subscribe/confirm/:token` · `GET /subscribe/unsubscribe/:token` pair (public). `GET /routes`, `POST /incidents`, `PATCH /incidents/:id` are admin. `POST /github-webhook` is verified against `GITHUB_WEBHOOK_SECRET`.
+`GET /ping` (public, no DB — the keep-awake target), `GET /health` (public — also opens and resolves Database/Email incidents), `GET /incidents` (public). `POST /subscribe`, `POST /subscribe/confirm/:token`, `POST /subscribe/unsubscribe/:token` (public). Admin: `GET /routes`, `POST /incidents`, `PATCH /incidents/:id`, `DELETE /incidents/:id`, `DELETE /incidents?status=resolved` (the "Delete all" button — resolved only).
 
-## `/api/tenant` — `server/routes/tenant.js`
+`POST /api/status/github-webhook` is mounted before `express.json` and verified against `GITHUB_WEBHOOK_SECRET`.
 
-`GET /by-host` (public) — resolves a custom domain to its tenant.
+## Outside the routers (inline in `server.js`)
 
-## Outside the routers
-
-`POST /api/send-reset-email` is defined inline in `server.js` with its own `emailLimiter` (20/hour).
+| Method + path | Auth |
+| --- | --- |
+| `POST /api/send-reset-email`, `POST /api/auth/reset-password` | public, `emailLimiter` (20/hour) |
+| `GET /api/recovery-status` | public — whether email is configured |
+| `GET /api/dev-recovery-code` | public, **404 in production** |
+| `POST /api/send-report` | public, `emailLimiter` |
+| `POST /api/notify-supervisor`, `POST /api/verify-hours/link` | any user |
+| `GET /api/verify-hours/:token`, `POST /api/verify-hours/:token/:action` | public — the token is the credential; approving requires a drawn signature |

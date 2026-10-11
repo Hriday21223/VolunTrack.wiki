@@ -1,0 +1,56 @@
+# Mobile Apps
+
+VolunTrack ships as native Android and iOS apps built with **Capacitor 8**, which wraps the same React bundle as the website. App ID: `com.voluntrack.voluntrack`. Store submission is tracked in issue #228.
+
+| | Android | iOS |
+| --- | --- | --- |
+| Project | `android/` (Gradle, needs **JDK 21**) | `ios/App/App.xcodeproj` (Swift Package Manager) |
+| Minimum OS | API 24 (Android 7), target/compile 36 | iOS 15 |
+| Bundle served from | `https://localhost` | `capacitor://localhost` |
+
+Config is `capacitor.config.json`. Build output in the native folders is gitignored.
+
+## How the app differs from the website
+
+- **API address** — the app builds with `vite build --mode app`, which reads the committed `.env.app` (`VITE_API_URL`, `VITE_SITE_URL`, `VITE_TURNSTILE_SITE_KEY`). The relative `/api` the website uses would point at the phone itself. Never put a secret in `.env.app`.
+- **CORS and Turnstile** — both app origins are in the backend's CORS allowlist and in the Turnstile widget's allowed hostnames. Auth is a bearer token in the app's own storage, not a cookie.
+- **Welcome screen and app shell** — a native-style first screen and navigation (`src/pages/AppWelcome.jsx`), with icons and splash generated from the existing branding.
+- **Reminders** — the app's WebView has no Notification or PushManager, so enabled reminders are booked ahead as **local notifications** (`@capacitor/local-notifications`), computed by the same `computeNextAt()` as the in-app runner. They are re-booked on edit, launch, day change and sign-out, and use inexact alarms.
+- **Passkeys and app lock** — see [Sign-in and Security](Sign-in-and-Security).
+- `isNativeApp` gates app-only behavior.
+
+## Rules for app code
+
+- **Never ask for a permission on page load in the app.** Only on the tap that needs it — e.g. notifications are requested on the Reminders page's Allow button.
+- A new device permission needs an `Info.plist` usage string and an `AndroidManifest.xml` entry.
+- **Never resolve a promise to a Capacitor plugin object** (e.g. `return (await import(...)).Plugin` from an async function). The plugin proxy throws on the `.then` probe and the app renders blank. Return the module instead.
+- The privacy disclosures live in three places that **must agree**: `src/pages/Privacy.jsx`, `ios/App/App/PrivacyInfo.xcprivacy`, and the Data safety / App Privacy answers in `docs/STORE_LISTING.md`. If a change collects something new, update all three.
+
+## Building
+
+| Command | Does |
+| --- | --- |
+| `npm run build:app` | `vite build --mode app` then `cap sync` |
+| `npm run version:app` | stamps `package.json`'s version into Gradle and Xcode; build number derived from it (0.3.0 → 300) |
+| `npm run bundle:android` | version + build + signed release bundle → `android/app/build/outputs/bundle/release/app-release.aab` |
+
+Run in an emulator or simulator by opening the native project in Android Studio or Xcode after `npm run build:app`.
+
+**Signing.** Android signs with the upload key from the gitignored `android/keystore.properties`, or the `VOLUNTRACK_UPLOAD_*` env vars in CI. Without one, release builds come out unsigned. Enroll in Play App Signing. iOS signs in Xcode with *Automatically manage signing*, then *Product → Archive*.
+
+Each store rejects a build number it has seen before. To re-upload the same version: `node scripts/mobile-version.mjs 301`.
+
+## Store release
+
+Everything in `docs/STORE_LISTING.md` is prepared: listing copy, graphics, Data safety and App Privacy answers, age rating, App Review notes. What remains is the owner checklist:
+
+- [ ] Google Play developer account ($25 once). A personal account made after Nov 2023 must run a **closed test with 12 testers for 14 days** before production — start early.
+- [ ] Apple Developer Program ($99/yr).
+- [ ] Reviewer account and demo school on production.
+- [ ] Generate the Android upload key, run `npm run bundle:android`.
+- [ ] Screenshots; fill in the listings from `docs/STORE_LISTING.md`.
+- [ ] Play: internal → closed (12 × 14 days) → production. Apple: Archive → TestFlight → review.
+
+**Risks.** Apple guideline 4.2 can reject apps that are only a web wrapper; native features (local reminders, passkeys, biometric lock) help. Users include minors, so both stores' children and data policies apply.
+
+Passkeys in the apps also need `ANDROID_CERT_SHA256` (including the Play App Signing key's fingerprint) and `APPLE_TEAM_ID` set before the website build — see [Configuration](Configuration).

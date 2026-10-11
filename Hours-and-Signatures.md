@@ -1,0 +1,61 @@
+# Hours and Signatures
+
+How a logged entry gets verified, and how drawn signatures work.
+
+## What the school can require
+
+A school (or its org) sets a **Signatures** section in its requirements (see [Schools and Tenants](Schools-and-Tenants)):
+
+| Mode | What the student must do |
+| --- | --- |
+| `none` | nothing — the default |
+| `signature` | the entry is signed on screen by the `supervisor`, the `student`, or `both` |
+| `paperForm` | use the school's own form. A Google Form is filled in right on the Log Hours page; any other link is a file to print, sign and upload |
+
+The rule is enforced by the shared validator (`server/requirements.js`, imported by the client as `@policy`), so the Log Hours form and `POST`/`PATCH /api/logs` agree.
+
+## Ways a supervisor signs off
+
+When a supervisor must sign, Log Hours asks whether they are **next to the student**:
+
+1. **In person** — the supervisor signs on the student's device. Recorded as `logs.supervisor_signed_in_person`. This is a weaker claim than a link (the student held the device), so it never sets `verification_status`.
+2. **Emailed link** — either VolunTrack emails the supervisor (`POST /api/notify-supervisor`), or the student gets a ready-made email with the link to send themselves (`POST /api/verify-hours/link`, recorded as `delivery = 'student'`). The supervisor opens `/verify-hours`, reviews the entry, and approves with a drawn signature or rejects.
+3. **Task organizer** — entries linked to a VolunTrack public task are signed by the task's organizer on **My Tasks**, where approving requires a signature (`logs.organizer_signature`).
+
+A new signing link for an entry replaces any link still pending, so only the latest one works.
+
+### Signing on a phone by QR
+
+A signature drawn with a mouse or trackpad comes out scrawled. On a **non-touch** device, the signing step offers a QR code that opens the same review link on a phone, straight to the signature pad (`sign=1`). The laptop polls the status endpoint and follows the phone's decision.
+
+- Detection uses the `any-pointer` media query, so an iPad with a keyboard still counts as touch.
+- The QR grants nothing beyond what the link already grants, and the page the QR opens never offers another QR.
+- No backend change was needed — it reuses `GET`/`POST /api/verify-hours/:token`.
+
+## Rules baked into verification
+
+- A supervisor's **rejection is final** — an organizer cannot approve over it.
+- A stale supervisor link cannot overwrite an organizer's decision.
+- A student signed in as themselves cannot approve their own entry, even holding the link.
+- Organizer-logged task hours are marked approved on creation.
+- Editing an entry in a way that resets verification also clears any `import_attestation` it carried.
+
+## What the server keeps
+
+Signatures are personal data about minors, so the server keeps as little as it can:
+
+| Signature | Stored where |
+| --- | --- |
+| Student's drawing | **on the device only** — the server keeps `student_signed = true` |
+| Supervisor signing in person | **on the device only** — the server keeps `supervisor_signed_in_person = true` |
+| Supervisor via emailed link | `supervisor_verifications.supervisor_signature` |
+| Task organizer on My Tasks | `logs.organizer_signature` — the logs list returns only `organizerSigned`, and sync fetches the image only for entries it is adding |
+| School's Google Form | answers go to the school; the server keeps `form_submitted = true` |
+
+Every drawn signature is a PNG data URL checked by one rule, `isSignatureImage()` in `server/signature.js` (PNG only, at most 200,000 characters).
+
+School exports and the PDF volunteer log record **how** each entry was signed.
+
+## Key files
+
+`src/pages/LogHours.jsx`, `src/pages/VerifyHours.jsx`, `src/pages/MyTasks.jsx`, `src/components/SignaturePad.jsx`, `server/signature.js`, `server/requirements.js`, and the inline verification routes in `server.js`.
