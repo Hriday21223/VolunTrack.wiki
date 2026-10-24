@@ -59,7 +59,7 @@ OIDC school SSO. Requires `APP_ENCRYPTION_KEY`, else 503.
 
 The largest router. Grouped by concern:
 
-**Registration and joining** — `POST /register` (public 🛡️), `GET /invite/:token` (public), `GET /info` (public), `POST /join` (student), `PATCH /code` (school).
+**Registration and joining** — `POST /register` (public 🛡️), `GET /invite/:token` (public), `GET /info` (public; `?pin=` returns just `id` and `name`, which the `/join/<code>` page uses), `POST /join` (student), `PATCH /code` (school).
 
 **Transfers** — `GET`/`DELETE /transfer/mine` (student); `GET /transfers`, `POST /transfers/:id/decide` (school, school_staff 💳).
 
@@ -68,6 +68,10 @@ The largest router. Grouped by concern:
 **Documents** — `POST /upload` (student, admin), `GET /pdfs`, `GET /pdf/:id` (any user), `PATCH /pdf/:id/review` (school, school_staff 💳).
 
 **Public tasks** — `POST`/`GET /public-tasks`, `PATCH /public-tasks/:id`, `POST /public-tasks/:id/{signup,status,cancel,message}`, `POST /public-tasks/:id/approve/:userId`, `POST /public-tasks/:id/reject/:userId`, `GET /public-tasks/mine`, `GET /public-tasks/mine/report`, `GET /public-tasks/signups/mine`, `POST /public-tasks/:id/log-hours`, `POST /public-tasks/:id/log-hours-batch`, `GET /public-tasks/:id/logs`, `POST /public-tasks/:id/attendance/:userId` — all signed-in, ownership checked in the handler. `POST /public-tasks/internal/run-reminders` ⏱.
+
+**Leaderboard** (v0.7.0) — `GET /leaderboard?period=month|year`, `PUT /leaderboard/opt-in` (student); `GET /leaderboard/settings` (school, school_staff); `PATCH /leaderboard/settings` (school). Only first name + last initial, rank and hours leave the server; under-13 and pending-consent accounts never appear.
+
+**New school year** (v0.7.0) — `GET /grade-rollover` (preview), `POST /grade-rollover` (`{ force? }`; 409 with `lastRunAt` if already run this school year), `POST /grade-rollover/:id/undo` (within 14 days) — school 💳.
 
 **Verification** — `GET /my-students`, `POST /students/:studentId/logs/:logId/verify`.
 
@@ -166,6 +170,27 @@ A school's own S3-compatible bucket. Requires `APP_ENCRYPTION_KEY`.
 | `GET /promo` | public — the current join offer, or `null`; never shows usage |
 | `GET /payment-instructions` | school, school_staff, org, admin |
 | `PATCH /office-hours`, `PATCH /payment-instructions`, `GET /promo/admin`, `PATCH /promo`, `GET`/`PUT /blueprint-docs` | admin |
+
+## `/api/progress` — `server/routes/progress.js` (v0.7.0)
+
+Monthly progress email.
+
+| Method + path | Auth |
+| --- | --- |
+| `POST /internal/run` | ⏱ — `{ dryRun?, only?, month? }` |
+| `GET`/`PATCH /preference` | student — the Settings switch (`users.monthly_progress_opt_out`) |
+| `GET`/`POST /unsubscribe/:token` | public, two-step |
+
+## `/api/invites` — `server/routes/invites.js` (v0.7.0)
+
+Invite a friend. A count of friends who joined, never who.
+
+| Method + path | Auth |
+| --- | --- |
+| `GET /mine` | student, volunteer — `{ code, joined }`; makes the code the first time; 403 for under-13 |
+| `GET /:code` | public — `{ firstName }` of the inviter, or 404 |
+
+`POST /api/auth/register` takes an optional `inviteCode` and records `users.invited_by`; a bad code never blocks sign-up.
 
 ## `/api/status` — `server/routes/status.js`
 

@@ -4,7 +4,7 @@ A volunteer hour tracker for students, schools, and community organizations. Log
 
 The app is usable with **no backend at all** — everything persists to `localStorage`. Running the Express + Postgres backend adds accounts, school/organization dashboards, public volunteer tasks, hour verification, and everything school-specific.
 
-Current version: **v0.6.1** ([release notes](https://github.com/Hriday21223/VolunTrack/releases/tag/v0.6.1)).
+Current version: **v0.7.0** ([release notes](https://github.com/Hriday21223/VolunTrack/releases/tag/v0.7.0)).
 
 ## Pages
 
@@ -37,16 +37,19 @@ npm run backend   # http://localhost:10000 — optional API; Vite proxies /api t
 ## Feature summary
 
 **Students and volunteers**
-- Dashboard with total/monthly hours, weekly chart, progress ring, recent activity
+- Dashboard with total/monthly hours, weekly chart, a 🔥 weekly streak, progress ring, recent activity
 - Hour logging with proof upload, custom fields set by the school, and supervisor sign-off (in person, by email link, or on a phone via QR)
-- Calendar view, reminders (in-tab, Web Push, and native notifications in the apps), goals, and 12 achievement badges
+- Calendar view, reminders (in-tab, Web Push, and native notifications in the apps), goals, and 14 achievement badges (two of them for inviting friends)
 - PDF volunteer log, CSV export, printable certificate, and an Ed25519-signed portable transcript
-- Browse and sign up for public volunteer tasks; request a transfer to another school
+- Browse and sign up for public volunteer tasks as a list or on a map; request a transfer to another school
+- Invite friends with a personal link; share a picture of your hours; a monthly progress email; an opt-in school leaderboard
 
 **Schools and organizations**
 - Dashboards for students, staff, invites, public tasks, attendance, messaging, and hour reports
 - Requirements editor: log rules, custom fields, goals, sign-in rules, and required signatures
 - Optional school SSO (OIDC), own domain with branding, and own S3-compatible bucket for student documents
+- A starter kit to bring students in: join link and QR code, a printable flyer in English or Spanish, and ready-to-send messages
+- Move every student up a grade at the start of the school year, with an undo
 - Referral codes and a join offer on first invoices
 
 **Parents** — linked to students, with an opt-out weekly email digest.

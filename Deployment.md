@@ -53,6 +53,7 @@ Build is `npm run build`: `prebuild` runs `scripts/generate-seo-files.mjs` and `
 | `reminder-push.yml` | every 15 min | `POST /api/reminders/internal/run-due` — Web Push reminders |
 | `task-reminders.yml` | daily 17:00 UTC | `POST /api/school/public-tasks/internal/run-reminders` |
 | `attendance-nudges.yml` | daily 15:00 UTC | `POST /api/school/public-tasks/internal/run-attendance-nudges` — after-event reminders (v0.6.1): the organizer 1–3 days after an event to mark who came, then volunteers 3–7 days after to log missing hours; once per event (`public_task_attendance_nudges`) |
+| `monthly-progress.yml` | 1st of the month 15:30 UTC | `POST /api/progress/internal/run` — monthly progress email to students who logged hours last month (v0.7.0); once per student per month (`monthly_progress_sends`) |
 | `parent-weekly-digest.yml` | Mondays 13:00 UTC | `POST /api/parent/internal/run-weekly-digest` |
 | `audit-prune.yml` | Sundays 04:00 UTC | `POST /api/audit/internal/prune` |
 | `notify-daily-scan.yml`, `notify-ci-watch-checkin.yml` | `repository_dispatch` / by hand | email a summary via `scripts/notify-daily-scan.mjs` |

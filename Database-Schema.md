@@ -24,6 +24,7 @@ Practical consequences:
 | `school_invites`, `organization_invites` | pending invitations, redeemed by token |
 | `school_transfers` | a student's request to move schools, decided by the receiving school |
 | `parent_child_links` | parent ↔ student relationships |
+| `school_grade_rollovers` | each "new school year" run (v0.7.0): `changes` JSONB of `{ userId, from, to }` so it can be undone within 14 days, `undone_at` |
 
 **Hours and tasks**
 
@@ -73,6 +74,7 @@ Practical consequences:
 | `contact_messages` | contact-form threads, including inbound webhook replies and an optional `coupon_code` hint |
 | `reviews` | moderation queue behind the public testimonials |
 | `parent_digest_sends` | idempotency for the weekly digest, keyed `(parent_id, week_start)` |
+| `monthly_progress_sends` | idempotency for the monthly progress email, keyed `(user_id, month)` (v0.7.0) |
 | `status_subscribers`, `incidents` | the public status page |
 
 **Billing and config**
@@ -84,6 +86,12 @@ Practical consequences:
 | `referrals` | one row per referred customer: `pending` → `earned` → `redeemed`, with `percent_off` frozen |
 | `referral_invite_sends` | who has been mailed the referral offer, so a second send skips them |
 | `site_settings` | global settings: office hours, payment instructions, the `promo_offer`, Blueprint links |
+
+## Columns added in v0.7.0
+
+- `users.monthly_progress_opt_out` — the student's switch for the monthly progress email
+- `users.leaderboard_opt_in` (default off) and `schools.leaderboard_enabled` (default on) — the school leaderboard
+- `users.invite_code` (unique, made on first use) and `users.invited_by` (FK to `users`, `ON DELETE SET NULL`, indexed) — invite a friend
 
 ## Digest opt-out
 

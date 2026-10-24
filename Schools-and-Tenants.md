@@ -54,6 +54,28 @@ A school or org can attach its own S3-compatible bucket (`tenant_storage`). Proo
 - `GET /api/storage/download-url/:logId` is audited, because the URL works for whoever holds it.
 - Older base64 documents in `pdf_uploads.file_data` can be moved into the bucket by the admin drain (`/api/school/admin/drain-pdf-uploads`). Once a school has a bucket, new base64 uploads are refused.
 
+## Starter kit and join links
+
+The Students tab's **Starter kit** (`SchoolStarterKit`, v0.7.0) gives an adviser:
+- the school's join link, `/join/<school code>`, and its QR code (copy / download)
+- a printable one-page flyer at `/school/flyer?lang=en|es`
+- an email / Google Classroom announcement and a short message, in English or Spanish
+- a setup checklist
+
+`/join/<code>` (public) looks the code up with `GET /api/school/info?pin=`:
+- **signed out:** create an account with the code filled in (`/register?school=<code>`; Welcome links it), or sign in and return
+- **signed-in student:** joins in one tap (a transfer if already at a school)
+
+School codes are lowercase letters then 3–5 digits. The public adviser page is `/for-schools`; its buttons open the Contact form on the partnership topic (`/contact?topic=school`).
+
+## New school year
+
+`GET`/`POST /api/school/grade-rollover` (school admin, v0.7.0) moves every student from Kindergarten–12th up one grade; 12th becomes Graduated. It leaves Year/Yr labels, College, Graduated and blank grades alone. The preview shows each move and its count. A second run in the same school year needs `force`. `POST /grade-rollover/:id/undo` puts the grades back within 14 days, except for students whose grade changed since. Audit events: `roster.grades_advanced`, `roster.grades_advance_undone`.
+
+## Leaderboard
+
+An opt-in top 10 of one school by **approved** hours, this month or this school year (from Aug 1), on the student dashboard (v0.7.0). Only students at the same school see it, and a student appears only after opting in. It shows first name and last initial; under-13 and pending-consent accounts never appear. A school admin can turn it off (`schools.leaderboard_enabled`).
+
 ## Transfers between schools
 
 A student already at a school can request a move to another by entering its code. The **receiving** school accepts or declines (`GET /api/school/transfers`, `POST /api/school/transfers/:id/decide`). Accepting is the only thing that changes the student's `school_id`; logs, verifications and proof pointers stay with the account. The student can see or cancel a pending request at `/api/school/transfer/mine`.
