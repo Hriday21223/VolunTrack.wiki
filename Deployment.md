@@ -28,7 +28,7 @@ Render specifics that matter:
 
 Config for both is checked in: `vercel.json` and `wrangler.jsonc` (Cloudflare Workers Static Assets). **Netlify was dropped**; `public/_redirects` stays because Cloudflare reads it too.
 
-**Vercel is deployed by GitHub Actions, not a Git integration.** `.github/workflows/deploy-vercel.yml` deploys production on every push to `main`, a preview for each PR, and either by hand via `workflow_dispatch`. It builds on the GitHub runner because prerendering needs Chrome, which Vercel's build image can't run — a "Verify" step fails the deploy if the prerendered pages are missing.
+**Vercel is deployed by GitHub Actions, not a Git integration.** `.github/workflows/deploy-vercel.yml` deploys production on every push to `main`, a preview for each PR, and either by hand via `workflow_dispatch`. Deploys upload the build as one archive (`--archive=tgz`): uploading files one by one let a busy day of previews pass Vercel's free limit of 5,000 uploads a day, which then blocked production deploys too. It builds on the GitHub runner because prerendering needs Chrome, which Vercel's build image can't run — a "Verify" step fails the deploy if the prerendered pages are missing.
 
 One-time setup: repo secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and in the Vercel dashboard (Production):
 
@@ -52,6 +52,7 @@ Build is `npm run build`: `prebuild` runs `scripts/generate-seo-files.mjs` and `
 | `keep-warm.yml` | every 10 min (really every few hours) | outside-in monitor: opens an `outage` issue when the backend is unreachable, closes it on recovery |
 | `reminder-push.yml` | every 15 min | `POST /api/reminders/internal/run-due` — Web Push reminders |
 | `task-reminders.yml` | daily 17:00 UTC | `POST /api/school/public-tasks/internal/run-reminders` |
+| `attendance-nudges.yml` | daily 15:00 UTC | `POST /api/school/public-tasks/internal/run-attendance-nudges` — after-event reminders (v0.6.1): the organizer 1–3 days after an event to mark who came, then volunteers 3–7 days after to log missing hours; once per event (`public_task_attendance_nudges`) |
 | `parent-weekly-digest.yml` | Mondays 13:00 UTC | `POST /api/parent/internal/run-weekly-digest` |
 | `audit-prune.yml` | Sundays 04:00 UTC | `POST /api/audit/internal/prune` |
 | `notify-daily-scan.yml`, `notify-ci-watch-checkin.yml` | `repository_dispatch` / by hand | email a summary via `scripts/notify-daily-scan.mjs` |

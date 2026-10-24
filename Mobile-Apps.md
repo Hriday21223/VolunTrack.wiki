@@ -38,7 +38,7 @@ Run in an emulator or simulator by opening the native project in Android Studio 
 
 **Java 21.** The Android build needs JDK 21. If the terminal's Java is older, use Android Studio's bundled one: `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" npm run bundle:android`.
 
-**Releases.** v0.6.0 (build 600) is the latest app version. The apps bundle their own copy of the screens, so screen changes (like v0.6.0's change-email and email sign-in codes) reach app users only with a new store release; server changes reach them at once.
+**Releases.** v0.6.1 (build 601) is the latest app version. The apps bundle their own copy of the screens, so screen changes (like v0.6.0's change-email and email sign-in codes) reach app users only with a new store release; server changes reach them at once.
 
 **Signing.** Android signs with the upload key from the gitignored `android/keystore.properties`, or the `VOLUNTRACK_UPLOAD_*` env vars in CI. Without one, release builds come out unsigned. Enroll in Play App Signing. iOS signs in Xcode with *Automatically manage signing*, then *Product → Archive*. This needs a paid **Apple Developer Program** team: a free Personal Team can't sign the app because of its Associated Domains (passkeys) capability.
 
