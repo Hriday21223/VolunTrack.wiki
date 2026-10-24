@@ -25,7 +25,11 @@ Mount points, in order, from `server.js`:
 | `POST /sync-pin-auth` | public |
 | `POST /sync-login` | public 🛡️ |
 | `GET /me`, `PATCH /profile`, `PUT /password`, `PUT /sync-pin` | any user |
-| `DELETE /account` | any user — deletes the account server-side |
+| `DELETE /account` | any user — deletes the account server-side, cancels its upcoming events and emails a copy of its hours |
+| `GET /account/deletion-impact` | any user — upcoming events and people signed up that deleting would cancel |
+| `POST /email-change/start`, `POST /email-change/confirm` | any user with a password — change the sign-in email via a code to the new address |
+| `POST /email-otp/enable/start`, `POST /email-otp/enable/confirm`, `POST /email-otp/disable` | students, volunteers, parents (not SSO) — two-step sign-in by email |
+| `POST /email-otp/send`, `POST /email-otp/challenge` | public, with the login `tempToken` |
 | `POST /grant-admin` | any user |
 | `POST /totp/setup`, `POST /totp/verify-setup` | any user, or an enrolment token |
 | `POST /totp/disable` | any user |

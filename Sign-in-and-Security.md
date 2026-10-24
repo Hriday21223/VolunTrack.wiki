@@ -10,7 +10,7 @@
 
 After a correct password, the login may ask for a **second step** instead of returning a token:
 
-- `requiresTotp: true`, a `tempToken`, and `methods` (`totp`, `passkey`). `requiresTotp` stays true for any second factor so older clients still stop at a 2FA step.
+- `requiresTotp: true`, a `tempToken`, and `methods` (`totp`, `passkey`, `email`). `requiresTotp` stays true for any second factor so older clients still stop at a 2FA step.
 - `requiresMfaEnrollment: true` and an `enrollmentToken` — the account must set up TOTP before it gets a session (see below).
 
 ## Required two-factor (TOTP)
@@ -22,6 +22,18 @@ After a correct password, the login may ask for a **second step** instead of ret
 - After it, login returns only an enrolment token that opens the two enrolment routes (`/totp/setup`, `/totp/verify-setup`) and nothing else.
 - **SSO accounts are exempt** — they have no VolunTrack password, and MFA belongs to their school's identity provider.
 - Backup codes recover a lost authenticator via `POST /api/auth/totp/backup-recovery`.
+
+## Two-step sign-in by email (v0.6.0)
+
+An easier second step for **students, volunteers and parents**: a 6-digit code emailed after the password. Turned on in Settings (a code to the account's address proves the inbox first); turning it off needs the password.
+
+- Login lists `email` in `methods` when `users.email_otp_enabled` is set. `POST /api/auth/email-otp/send` and `/email-otp/challenge` take the `tempToken`. The sign-in screen sends a code on its own when email is the only method, and offers **Email me a code instead** next to TOTP/passkey.
+- Codes are bcrypt-hashed in `email_otp_codes` (one per account, `purpose` `login`|`enable`): 10 minutes, 5 tries, one send a minute, single use.
+- **Never for `MFA_REQUIRED_ROLES` or SSO.** `emailOtpAllowed()` in `server/routes/auth.js` keeps `email` out of their methods and refuses every email-otp route, so it can't stand in for the TOTP/passkey those roles need. Password reset already goes through email, so for those accounts it would add little.
+
+## Changing the email address (v0.6.0)
+
+Settings → **Email address**: new address + password → a 6-digit code to the **new** address (`POST /api/auth/email-change/start`, `/confirm`; codes in `email_change_codes`, same limits as sign-up codes). Confirming updates `users.email`, records `account.email_changed` in the audit log, ends other sessions (like a password change) and emails the **old** address a heads-up. SSO accounts get their address from their school, so they can't change it here.
 
 ## Passkeys
 
@@ -68,6 +80,10 @@ Schools, orgs and admins read their trail at `GET /api/audit`.
 ## Account deletion
 
 `DELETE /api/auth/account` deletes the account on the server, not just the browser copy.
+
+Since v0.6.0, before the row goes:
+- The account's **upcoming events** (tasks it posted, not cancelled, dated today or later) and their sign-ups are gathered; afterwards everyone signed up gets the normal cancellation email saying the organizer closed their account. Settings shows the count first (`GET /api/auth/account/deletion-impact`).
+- A student's or volunteer's **logs** are copied out, and a goodbye email in their language carries them as `voluntrack-hours.csv` (cells escaped like the app's own CSV export). Parents get the goodbye without hours.
 
 ## Other protections
 

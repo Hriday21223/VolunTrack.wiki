@@ -49,6 +49,8 @@ Practical consequences:
 | Table | Holds |
 | --- | --- |
 | `passkeys` | WebAuthn credentials — public keys only |
+| `email_otp_codes` | the live emailed sign-in code per account (`purpose` `login`/`enable`), bcrypt-hashed; `users.email_otp_enabled` turns the method on (v0.6.0) |
+| `email_change_codes` | a pending email change per account: `new_email` plus a bcrypt-hashed code (v0.6.0) |
 | `webauthn_challenges` | single-use challenges, deleted when checked, pass or fail |
 | `audit_events` | append-only record of reads of student data. Only the retention prune may delete rows. Actor FKs are `ON DELETE SET NULL`, so `actor_role` and `actor_hash` survive account deletion |
 | `sso_connections` | per-school OIDC connections; client secrets encrypted via `server/secrets.js` |

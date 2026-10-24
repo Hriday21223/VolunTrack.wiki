@@ -4,7 +4,7 @@ A volunteer hour tracker for students, schools, and community organizations. Log
 
 The app is usable with **no backend at all** — everything persists to `localStorage`. Running the Express + Postgres backend adds accounts, school/organization dashboards, public volunteer tasks, hour verification, and everything school-specific.
 
-Current version: **v0.5.0**.
+Current version: **v0.6.0** ([release notes](https://github.com/Hriday21223/VolunTrack/releases/tag/v0.6.0)).
 
 ## Pages
 
