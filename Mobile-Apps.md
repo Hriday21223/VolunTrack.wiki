@@ -38,7 +38,11 @@ Run in an emulator or simulator by opening the native project in Android Studio 
 
 **Java 21.** The Android build needs JDK 21. If the terminal's Java is older, use Android Studio's bundled one: `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" npm run bundle:android`.
 
-**Releases.** v0.7.0 (build 700) is the latest app version. The apps bundle their own copy of the screens, so screen changes (like v0.7.0's opportunities map, weekly streak and invite card) reach app users only with a new store release; server changes reach them at once. Links the app makes for others to open (invite links, school join links, the flyer's QR code) use `VITE_SITE_URL`, never the app's own `localhost` origin.
+**Releases.** v0.8.0 (build 800) is the latest app version. The apps bundle their own copy of the screens, so screen changes (like v0.8.0's widget, paper-log scanning and reflections) reach app users only with a new store release; server changes reach them at once. Links the app makes for others to open (invite links, school join links, the flyer's QR code) use `VITE_SITE_URL`, never the app's own `localhost` origin.
+
+**Home-screen widget (Android, v0.8.0).** `HoursWidgetProvider` shows counted hours toward the primary goal and a **+ Log hours** button. The web app feeds it through `ProgressWidgetPlugin`, a Capacitor plugin that lives in the app (registered in `MainActivity` before `super.onCreate`), from `src/lib/widget.js`; signing out clears it. The numbers stay in the app's private SharedPreferences. Widget taps open `voluntrack://app/<path>`, routed by `startNativeApp()`. iOS has no widget yet (it needs a WidgetKit extension, an App Group and a paid Apple team).
+
+**Paper-log reader in the apps.** The Tesseract files under `public/tesseract/` ship inside the app. Android's packaging un-gzips `eng.traineddata.gz` and drops the extension, so the Android app loads `eng.traineddata` (`gzip: false` in `src/lib/paperLogOcr.js`); the web and iOS keep the `.gz`.
 
 **Signing.** Android signs with the upload key from the gitignored `android/keystore.properties`, or the `VOLUNTRACK_UPLOAD_*` env vars in CI. Without one, release builds come out unsigned. Enroll in Play App Signing. iOS signs in Xcode with *Automatically manage signing*, then *Product → Archive*. This needs a paid **Apple Developer Program** team: a free Personal Team can't sign the app because of its Associated Domains (passkeys) capability.
 
@@ -46,7 +50,7 @@ Each store rejects a build number it has seen before. To re-upload the same vers
 
 ## Store release
 
-Everything in `docs/STORE_LISTING.md` is prepared: listing copy (with the Play title *VolunTrack: Volunteer Hours* and the 0.7.0 release notes), graphics, Data safety and App Privacy answers, age rating, App Review notes. What remains is the owner checklist:
+Everything in `docs/STORE_LISTING.md` is prepared: listing copy (with the Play title *VolunTrack: Volunteer Hours* and the 0.8.0 release notes), graphics, Data safety and App Privacy answers, age rating, App Review notes. What remains is the owner checklist:
 
 - [ ] Google Play developer account ($25 once). A personal account made after Nov 2023 must run a **closed test with 12 testers for 14 days** before production — start early.
 - [ ] Apple Developer Program ($99/yr).

@@ -92,9 +92,13 @@ The largest router. Grouped by concern:
 | `PATCH /admin/:id/{price,due-date,notes,payment}`, `DELETE /admin/:id` | admin |
 | `POST /admin/notify-org/:organizationId` | admin |
 
+**Plans** (v0.8.0) — `PATCH /admin/:id/plan` (admin, `{ plan: 'club' | 'school' }`; refuses `club` for a school with more than 50 students). `POST /register` takes `plan: 'club'` with no registration code.
+
 ## `/api/logs` — `server/routes/logs.js`
 
-`POST /`, `PATCH /:id`, `DELETE /:id`, `GET /:userId`, `GET /:userId/organizer-signatures` — all `requireAuth()`, with ownership checked inside the handler. `POST` and `PATCH` apply the school's requirements through the shared validator.
+`POST /`, `PATCH /:id`, `DELETE /:id`, `GET /:userId`, `GET /:userId/organizer-signatures` — all `requireAuth()`, with ownership checked inside the handler. `POST` and `PATCH` apply the school's requirements through the shared validator. `reflection` (v0.8.0) is accepted on both, returned by `GET /:userId` only to the student themself, and never resets verification. For a linked parent, `GET /:userId` adds `cheeredByMe`.
+
+**Scan a paper log** (v0.8.0) — `GET /scan/available` (public: whether the server's AI reader is on) and `POST /scan` (student, volunteer; 10 an hour per account; `{ image }` data URL → `{ entries, note }`). Only used when `ANTHROPIC_API_KEY` is set; otherwise the photo is read on the device and never sent.
 
 ## `/api/requirements` — `server/routes/requirements.js`
 
@@ -107,6 +111,7 @@ The largest router. Grouped by concern:
 | `GET`/`POST /child-link-code` | student |
 | `POST /link`, `GET /children`, `DELETE /children/:childId` | parent |
 | `GET`/`PATCH /digest-preference` | parent |
+| `POST /cheer/:logId` (v0.8.0) — "Proud of you" on an entry the parent may read; once per entry, notifies the student | parent |
 | `POST /internal/run-weekly-digest` | ⏱ |
 | `POST /admin/send-weekly-digest` | admin — `{ weekStart?, parentId?, force?, dryRun? }` |
 | `GET`/`POST /digest/unsubscribe/:token` | public, two-step |

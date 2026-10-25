@@ -92,6 +92,10 @@ A student or volunteer exports their server-side hours as a JSON document **sign
 - **Import** requires the transcript's email hash to match the caller, carries over only final decisions (pending becomes none), and dedupes on `logs.import_source_id` so overlapping transcripts can't double-count hours.
 - Proof files are never in a transcript — only whether one exists and who keeps it.
 
+## Free club plan (v0.8.0)
+
+`schools.plan` is `club` or `school`. A **club** is free for one adviser (plus one co-adviser) and up to 50 students, with every school feature. Anyone can register one at `/school/register` with no code, and it is never payment-locked. Every join path (code, transfer, invite, SSO) goes through `joinWithSeat()` in `server/plans.js`, which locks the school row so simultaneous joins can't pass 50. The admin moves a club to the paid `school` plan in Admin → Schools; the payment lock then applies, so invoice it first.
+
 ## Billing: join offer and referrals
 
 - **Join offer** (`server/promo.js`, admin Settings tab): one discount at a time, e.g. "10% off your first month", shown only in the landing-page hero. The client sends `applyPromo: true`, never an amount; the server re-checks the current offer before billing. The discount is frozen onto the invoice. An offer can carry a `code` and a `maxRedemptions` cap, counted from non-void invoices carrying that code. The public endpoint never shows how many uses are left.

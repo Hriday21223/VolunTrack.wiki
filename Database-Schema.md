@@ -24,6 +24,7 @@ Practical consequences:
 | `school_invites`, `organization_invites` | pending invitations, redeemed by token |
 | `school_transfers` | a student's request to move schools, decided by the receiving school |
 | `parent_child_links` | parent ↔ student relationships |
+| `log_cheers` | a parent's "Proud of you" on one entry (v0.8.0): `(log_id, parent_id)` primary key, so it can't be sent twice |
 | `school_grade_rollovers` | each "new school year" run (v0.7.0): `changes` JSONB of `{ userId, from, to }` so it can be undone within 14 days, `undone_at` |
 
 **Hours and tasks**
@@ -86,6 +87,11 @@ Practical consequences:
 | `referrals` | one row per referred customer: `pending` → `earned` → `redeemed`, with `percent_off` frozen |
 | `referral_invite_sends` | who has been mailed the referral offer, so a second send skips them |
 | `site_settings` | global settings: office hours, payment instructions, the `promo_offer`, Blueprint links |
+
+## Columns added in v0.8.0
+
+- `schools.plan` — `club` (free, up to 50 students, never payment-locked) or `school` (paid; the default for existing schools)
+- `logs.reflection` — the student's private "What did you learn?"
 
 ## Columns added in v0.7.0
 
