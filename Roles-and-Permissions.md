@@ -56,3 +56,10 @@ See [Hours and Signatures](Hours-and-Signatures) for the full flow. The rules th
 - A stale supervisor link cannot overwrite an organizer's decision.
 - A student signed in as themselves cannot approve their own hours, even holding the link.
 - Organizer-logged task hours are marked approved on creation.
+
+## Added in v0.9.0
+
+- **Organizations** can post events from My Tasks (`/my-tasks`, `/attendance`) like any organizer.
+- **Main account handover**: a school's main admin (or its org) can hand the `school` role to a new person, who may already be a co-admin; the old admin becomes `school_staff`. An org's role passes to a new login the same way, and the old login loses its `organization_id`. See [Schools and Tenants](Schools-and-Tenants#handing-over-an-account-v090).
+- **Adviser notes** are readable only by `school` and `school_staff` at the student's own school.
+- Dashboard tabs have their own addresses: `/school/dashboard/:tab?/:sub?` and `/organization/dashboard/:tab?`, so emails link straight to a tab.

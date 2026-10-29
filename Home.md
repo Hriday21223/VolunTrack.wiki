@@ -4,9 +4,9 @@ A volunteer hour tracker for students, schools, and community organizations. Log
 
 The app is usable with **no backend at all** — everything persists to `localStorage`. Running the Express + Postgres backend adds accounts, school/organization dashboards, public volunteer tasks, hour verification, and everything school-specific.
 
-Current version: **v0.8.0** ([release notes](https://github.com/Hriday21223/VolunTrack/releases/tag/v0.8.0)).
+Current version: **v0.9.0** ([release notes](https://github.com/Hriday21223/VolunTrack/releases/tag/v0.9.0)).
 
-New in v0.8.0: an Android home-screen widget, scanning a paper hours log (read on the device), private reflections, Common App activity entries, parent cheers, and a free club plan for schools.
+New in v0.9.0: deadline reminders, opportunity alerts, regular shifts, impact reports, award levels, and an easy-read font for students. For schools: class invites with roster grades, group hours, group challenges, adviser notes, a lock date, minimum hours by type, chosen certificate signers, and feedback on the reports students send. For organizations: compare schools, announcements and events for all their schools, school vs school challenges, rule-set templates, and handing an account to a new principal or director.
 
 ## Pages
 
@@ -45,6 +45,8 @@ npm run backend   # http://localhost:10000 — optional API; Vite proxies /api t
 - PDF volunteer log, CSV export, printable certificate, and an Ed25519-signed portable transcript
 - Browse and sign up for public volunteer tasks as a list or on a map; request a transfer to another school
 - Invite friends with a personal link; share a picture of your hours; a monthly progress email; an opt-in school leaderboard
+- Reminders before the school's deadline, weekly alerts for new opportunities in chosen causes, regular weekly shifts logged in one tap, award levels, an impact report, and hearing back on reports sent to the school
+- Display options: text size, high contrast, and an easy-read font (Atkinson Hyperlegible)
 
 **Schools and organizations**
 - Dashboards for students, staff, invites, public tasks, attendance, messaging, and hour reports
@@ -53,6 +55,9 @@ npm run backend   # http://localhost:10000 — optional API; Vite proxies /api t
 - A starter kit to bring students in: join link and QR code, a printable flyer in English or Spanish, and ready-to-send messages
 - Move every student up a grade at the start of the school year, with an undo
 - Referral codes and a join offer on first invoices
+- Invite a whole class from a roster (names and grades), log hours for a group, group challenges, private adviser notes, a weekly adviser email, and certificates for everyone who finished, with a chosen signer
+- Organizations: compare schools, announcements and events for all their schools, school vs school challenges, rule-set templates, and an impact report with a monthly email
+- Hand a school's or organization's main account to a new principal or director
 
 **Parents** — linked to students, with an opt-out weekly email digest.
 

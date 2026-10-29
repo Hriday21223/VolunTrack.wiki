@@ -203,6 +203,34 @@ Invite a friend. A count of friends who joined, never who.
 
 `POST /api/status/github-webhook` is mounted before `express.json` and verified against `GITHUB_WEBHOOK_SECRET`.
 
+## Added in v0.9.0
+
+| Method + path | Auth |
+| --- | --- |
+| `POST /api/school/invite-class` — `{ emails, students?: [{ email, name, grade }] }` | school, school_staff |
+| `POST /api/school/group-hours` | school, school_staff |
+| `GET`/`POST /api/school/challenge`, `DELETE /challenge/:id` | school, school_staff (students `GET`) |
+| `GET /api/school/student-notes/counts`, `GET`/`POST /api/school/students/:id/notes`, `DELETE /api/school/student-notes/:noteId` | school, school_staff |
+| `PATCH /api/school/students/:id/grade` | school, school_staff |
+| `PATCH /api/school/pdf/:id/review` — `notes` required when rejecting (≤500) | school, school_staff |
+| `GET /api/school/impact`, `GET`/`POST`/`DELETE /api/school/impact-recipients` | school, school_staff (recipients: main admin) |
+| `GET /api/school/org-challenge` | the org's schools' students and advisers |
+| `POST /api/school/handover` | school (password confirmed) |
+| `GET /api/organization/schools/compare`, `GET /api/organization/impact`, `/api/organization/impact-recipients` | org |
+| `GET`/`POST /api/organization/challenge`, `POST /challenge/:id/end` | org |
+| `POST /api/organization/schools/:id/handover`, `POST /api/organization/handover` | org |
+| `POST /api/organization/admin/:id/handover` | admin |
+| `GET`/`POST /api/handover/:token` | public, rate-limited |
+| `POST`/`GET /api/announcements/org`, `POST /org/:id/end` | org |
+| `GET`/`POST /api/requirements/organization/templates`, `GET`/`PUT`/`DELETE .../templates/:id`, `PUT .../organization/schools/:schoolId/template` | org |
+| `POST /api/requirements/certificate-sign` (start), `GET .../certificate-sign/:token/status` | school, org |
+| `GET`/`POST /api/requirements/certificate-sign/:token` | public (one-time link, 15 minutes) |
+| `GET`/`POST /api/shifts`, `DELETE /:id`, `POST /:id/skip` | student, volunteer |
+| `GET`/`PATCH /api/interests/alerts`, `GET`/`POST /api/interests/alerts/unsubscribe/:token` | student / public two-step |
+| `GET`/`PATCH /api/adviser-digest/preference`, `GET`/`POST /unsubscribe/:token` | school, school_staff / public two-step |
+| `GET`/`POST /api/progress/impact-unsubscribe/:token` | public two-step |
+| `POST /api/progress/internal/run-deadline`, `run-supervisor-reminders`, `run-impact-emails`; `POST /api/adviser-digest/internal/run`; `POST /api/interests/internal/run-alerts` | ⏱ |
+
 ## Outside the routers (inline in `server.js`)
 
 | Method + path | Auth |

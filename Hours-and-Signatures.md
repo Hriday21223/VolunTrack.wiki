@@ -32,6 +32,14 @@ A signature drawn with a mouse or trackpad comes out scrawled. On a **non-touch*
 - The QR grants nothing beyond what the link already grants, and the page the QR opens never offers another QR.
 - No backend change was needed — it reuses `GET`/`POST /api/verify-hours/:token`.
 
+### Reminders to supervisors (v0.9.0)
+
+A supervisor VolunTrack emailed (`delivery = 'voluntrack'`, never one the student sent the link to themselves) who hasn't answered gets a reminder 3 days after the request and a last one 4 days later. Requests over 30 days old are left alone. Tracked in `supervisor_verifications.reminders_sent` / `last_reminded_at` (`server/supervisorReminders.js`, daily).
+
+## Regular shifts (v0.9.0)
+
+A student or volunteer saves up to 10 weekly shifts (`regular_shifts`, `/api/shifts`). For each of the last two occurrences with no entry, the Dashboard asks *Did you go?*: *Yes, log it* opens Log Hours filled from the shift (`/log?shift=<id>&date=`), so the school's rules still apply; *I didn't go* skips that date.
+
 ## Rules baked into verification
 
 - A supervisor's **rejection is final** — an organizer cannot approve over it.

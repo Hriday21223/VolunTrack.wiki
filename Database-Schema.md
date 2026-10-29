@@ -88,6 +88,29 @@ Practical consequences:
 | `referral_invite_sends` | who has been mailed the referral offer, so a second send skips them |
 | `site_settings` | global settings: office hours, payment instructions, the `promo_offer`, Blueprint links |
 
+## Tables added in v0.9.0
+
+| Table | Holds |
+| --- | --- |
+| `school_email_invites` | each address a school emailed a class invite to, `(school_id, email)`, so it isn't emailed again within 7 days |
+| `school_roster_entries` | a roster's name and grade per `(school_id, email)` until that student joins; expires after 180 days |
+| `adviser_digest_sends`, `deadline_reminder_sends`, `task_alert_sends`, `impact_report_sends` | one row per email already sent, claimed before sending so a re-run mails nobody twice |
+| `school_challenges` | a school's group challenge (one running, by a partial unique index) |
+| `org_challenges` | an organization's school vs school challenge (one at a time) |
+| `certificate_sign_requests` | one-time phone-signing links for a certificate signature (hashed token, 15 minutes) |
+| `account_handover_invites` | a pending handover of a school's or org's main account (hashed token, 7 days) |
+| `student_notes` | advisers' private notes on a student, per school |
+| `regular_shifts` | a student's or volunteer's weekly shifts (up to 10) and the dates they skipped |
+| `impact_report_recipients` | up to 5 addresses per school/org for the monthly impact email, each with its own unsubscribe token |
+| `requirement_templates` | an organization's named rule sets |
+
+## Columns added in v0.9.0
+
+- `users.adviser_digest_opt_out`, `users.task_alerts_opt_in` (default off)
+- `supervisor_verifications.reminders_sent`, `last_reminded_at`
+- `announcements.organization_id`, `public_tasks.organization_id` — posted by an organization to its schools
+- `schools.requirement_template_id` (FK, `ON DELETE SET NULL`)
+
 ## Columns added in v0.8.0
 
 - `schools.plan` — `club` (free, up to 50 students, never payment-locked) or `school` (paid; the default for existing schools)

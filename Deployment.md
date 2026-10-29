@@ -55,6 +55,11 @@ Build is `npm run build`: `prebuild` runs `scripts/generate-seo-files.mjs` and `
 | `attendance-nudges.yml` | daily 15:00 UTC | `POST /api/school/public-tasks/internal/run-attendance-nudges` — after-event reminders (v0.6.1): the organizer 1–3 days after an event to mark who came, then volunteers 3–7 days after to log missing hours; once per event (`public_task_attendance_nudges`) |
 | `monthly-progress.yml` | 1st of the month 15:30 UTC | `POST /api/progress/internal/run` — monthly progress email to students who logged hours last month (v0.7.0); once per student per month (`monthly_progress_sends`) |
 | `parent-weekly-digest.yml` | Mondays 13:00 UTC | `POST /api/parent/internal/run-weekly-digest` |
+| `adviser-digest.yml` | Mondays 13:00 UTC | `POST /api/adviser-digest/internal/run` — weekly adviser email (v0.9.0); once per adviser per week (`adviser_digest_sends`) |
+| `deadline-reminders.yml` | daily 16:00 UTC | `POST /api/progress/internal/run-deadline` — 30/14/3 days before a school's deadline (v0.9.0); once per stage per student (`deadline_reminder_sends`) |
+| `task-alerts.yml` | Thursdays 22:00 UTC | `POST /api/interests/internal/run-alerts` — new opportunities in a student's causes (v0.9.0); once a week (`task_alert_sends`) |
+| `supervisor-reminders.yml` | daily 15:30 UTC | `POST /api/progress/internal/run-supervisor-reminders` — reminders to supervisors who haven't answered (v0.9.0) |
+| `impact-emails.yml` | 1st of the month 14:00 UTC | `POST /api/progress/internal/run-impact-emails` — monthly impact email (v0.9.0); once per school/org per month (`impact_report_sends`) |
 | `audit-prune.yml` | Sundays 04:00 UTC | `POST /api/audit/internal/prune` |
 | `notify-daily-scan.yml`, `notify-ci-watch-checkin.yml` | `repository_dispatch` / by hand | email a summary via `scripts/notify-daily-scan.mjs` |
 | `notify-ci-failure.yml` | issue events | emails when a `ci-failure-auto` issue is opened |
