@@ -36,6 +36,12 @@ A signature drawn with a mouse or trackpad comes out scrawled. On a **non-touch*
 
 A supervisor VolunTrack emailed (`delivery = 'voluntrack'`, never one the student sent the link to themselves) who hasn't answered gets a reminder 3 days after the request and a last one 4 days later. Requests over 30 days old are left alone. Tracked in `supervisor_verifications.reminders_sent` / `last_reminded_at` (`server/supervisorReminders.js`, daily).
 
+## Hours to check (v0.10.0)
+
+Students → *Hours to check* lists the school's students' entries that are still unconfirmed. An adviser approves them one at a time or in bulk, or sends one back with a reason (required). Only while the entry is still unconfirmed, and only for students at the adviser's own school. The adviser becomes the verifier, any open supervisor link is closed, and the student is told in the bell (and by email when hours are sent back). The student sees *by your school* and the reason; editing an entry the school sent back reopens it.
+
+The school can list **approved places** (`logRules.approvedPlaces`, up to 200; case, punctuation and a leading "The" ignored). Entries from other places are still accepted and counted, but are flagged first in the list, on Log Hours, and in the weekly adviser email.
+
 ## Regular shifts (v0.9.0)
 
 A student or volunteer saves up to 10 weekly shifts (`regular_shifts`, `/api/shifts`). For each of the last two occurrences with no entry, the Dashboard asks *Did you go?*: *Yes, log it* opens Log Hours filled from the shift (`/log?shift=<id>&date=`), so the school's rules still apply; *I didn't go* skips that date.

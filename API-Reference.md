@@ -203,6 +203,21 @@ Invite a friend. A count of friends who joined, never who.
 
 `POST /api/status/github-webhook` is mounted before `express.json` and verified against `GITHUB_WEBHOOK_SECRET`.
 
+## Added in v0.10.0
+
+| Method + path | Auth |
+| --- | --- |
+| `PATCH /api/school/public-tasks/:id/signup/shift` — `{ shiftId, waitlist? }` | the signed-up volunteer |
+| `GET /api/school/hours-review?show=all\|offlist` | school, school_staff (audited) |
+| `POST /api/school/hours-review/:logId` — `approve` \| `reject` + `note` (required to reject, ≤500); `POST /api/school/hours-review-approve` — `{ ids }` (≤100) | school, school_staff |
+| `GET /api/school/public-tasks/:id/badge` | the approved volunteer, before the event is over |
+| `GET /api/school/badge/:code` | public, rate-limited — `{ valid, reason, name, event, checkedIn }` only |
+| `GET`/`POST /api/school/waiver/:token` | public (the parent's one-time link) |
+| `GET /api/references/mine`, `POST /api/references`, `PATCH`/`DELETE /api/references/:id` | student, volunteer |
+| `GET`/`POST /api/references/write/:token` | public (the writer's one-time link, 30 days), rate-limited |
+
+Task create/edit takes `shifts` (2–8) and `waiverText` (≤5000). Sign-up needs `shiftId` on a task with shifts (`400 { needsShift }`) and `waiver: { name, minor, parentName, parentEmail }` on a task with a waiver (`400 { needsWaiver }`).
+
 ## Added in v0.9.0
 
 | Method + path | Auth |

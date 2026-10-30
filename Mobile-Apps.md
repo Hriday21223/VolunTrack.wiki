@@ -38,7 +38,7 @@ Run in an emulator or simulator by opening the native project in Android Studio 
 
 **Java 21 and the SDK.** The Android build needs JDK 21 and the Android SDK. If the terminal's Java is older, point `JAVA_HOME` at a JDK 21 (Homebrew's `/opt/homebrew/opt/openjdk@21`, or Android Studio's bundled one at `/Applications/Android Studio.app/Contents/jbr/Contents/Home`). If Gradle says *SDK location not found*, set `ANDROID_HOME=~/Library/Android/sdk` (or `sdk.dir` in `android/local.properties`).
 
-**Releases.** v0.9.0 (build 900) is the latest app version. The apps bundle their own copy of the screens, so screen changes (like v0.9.0's regular shifts, award levels and easy-read font) reach app users only with a new store release; server changes reach them at once. Links the app makes for others to open (invite links, school join links, the flyer's QR code) use `VITE_SITE_URL`, never the app's own `localhost` origin.
+**Releases.** v0.10.0 (build 1000) is the latest app version. The apps bundle their own copy of the screens, so screen changes (like v0.10.0's shift picker, waivers, volunteer badge and references) reach app users only with a new store release; server changes reach them at once. Links the app makes for others to open (invite links, school join links, the flyer's QR code) use `VITE_SITE_URL`, never the app's own `localhost` origin.
 
 **Home-screen widget (Android, v0.8.0).** `HoursWidgetProvider` shows counted hours toward the primary goal and a **+ Log hours** button. The web app feeds it through `ProgressWidgetPlugin`, a Capacitor plugin that lives in the app (registered in `MainActivity` before `super.onCreate`), from `src/lib/widget.js`; signing out clears it. The numbers stay in the app's private SharedPreferences. Widget taps open `voluntrack://app/<path>`, routed by `startNativeApp()`. iOS has no widget yet (it needs a WidgetKit extension, an App Group and a paid Apple team).
 
@@ -50,7 +50,7 @@ Each store rejects a build number it has seen before. To re-upload the same vers
 
 ## Store release
 
-Everything in `docs/STORE_LISTING.md` is prepared: listing copy (with the Play title *VolunTrack: Volunteer Hours* and the 0.9.0 release notes), graphics, Data safety and App Privacy answers, age rating, App Review notes. What remains is the owner checklist:
+Everything in `docs/STORE_LISTING.md` is prepared: listing copy (with the Play title *VolunTrack: Volunteer Hours* and the 0.10.0 release notes), graphics, Data safety and App Privacy answers, age rating, App Review notes. What remains is the owner checklist:
 
 - [ ] Google Play developer account ($25 once). A personal account made after Nov 2023 must run a **closed test with 12 testers for 14 days** before production — start early.
 - [ ] Apple Developer Program ($99/yr).

@@ -10,7 +10,7 @@ A school — or its org — defines how its students must log hours. The section
 
 | Section | Controls |
 | --- | --- |
-| `logRules` | required fields (proof, supervisor, location, organization), minimum notes length, min/max hours per entry and per day, how far back an entry may be dated, whether future dates are allowed, and `lockedBefore` (v0.9.0) |
+| `logRules` | required fields (proof, supervisor, location, organization), minimum notes length, min/max hours per entry and per day, how far back an entry may be dated, whether future dates are allowed, `lockedBefore` (v0.9.0), and `approvedPlaces` (v0.10.0) |
 | `customFields` | extra questions the school adds to the form; answers land in `logs.custom_fields` |
 | `goals` | total hours, hours by grade, deadline, note; `byCategory` and `grades` (v0.9.0) |
 | `awards` | award levels (v0.9.0) |

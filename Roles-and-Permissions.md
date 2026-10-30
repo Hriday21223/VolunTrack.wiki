@@ -57,6 +57,13 @@ See [Hours and Signatures](Hours-and-Signatures) for the full flow. The rules th
 - A student signed in as themselves cannot approve their own hours, even holding the link.
 - Organizer-logged task hours are marked approved on creation.
 
+## Added in v0.10.0
+
+- **Hours to check**: `school` and `school_staff` can approve or send back unconfirmed hours of students at their own school only.
+- **References**: only the student who asked reads what was written, and only they see the writer's email. A reference reaches the public portfolio only if the writer allowed it *and* the student chose to show it.
+- **Waivers**: a parent agrees through a one-time emailed link, with no account. For an under-13, the waiver rides the existing parent OK on the Family dashboard.
+- **Volunteer badge**: anyone who scans it sees only the volunteer's first name and last initial, the event and whether they've checked in.
+
 ## Added in v0.9.0
 
 - **Organizations** can post events from My Tasks (`/my-tasks`, `/attendance`) like any organizer.

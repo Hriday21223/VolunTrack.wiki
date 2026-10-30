@@ -88,6 +88,20 @@ Practical consequences:
 | `referral_invite_sends` | who has been mailed the referral offer, so a second send skips them |
 | `site_settings` | global settings: office hours, payment instructions, the `promo_offer`, Blueprint links |
 
+## Tables added in v0.10.0
+
+| Table | Holds |
+| --- | --- |
+| `public_task_shifts` | an event's shifts: label, `HH:MM` start and end, spots, order. `public_tasks.slots_total` is kept equal to their sum |
+| `reference_requests` | a reference a student asked for: the writer's name and email, place, note, hashed one-time token (30 days), then `pending` → `written` \| `declined`, the text, title, relationship, `public_ok` and `on_portfolio` |
+
+## Columns added in v0.10.0
+
+- `public_task_signups.shift_id` (FK, `ON DELETE SET NULL`)
+- `public_task_signups.badge_code` — the volunteer badge's random code (unique when set)
+- `public_tasks.waiver_text`; `public_task_signups.waiver_name`, `waiver_at`, `waiver_version` (first 16 hex of the text's sha256), `waiver_minor`, `waiver_parent_name`, `waiver_parent_email`, `waiver_parent_token` (hashed, cleared on use), `waiver_parent_at`
+- `logs.review_note` — an adviser's reason when the school sends hours back
+
 ## Tables added in v0.9.0
 
 | Table | Holds |

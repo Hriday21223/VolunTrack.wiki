@@ -106,6 +106,10 @@ Never fork either. There is deliberately no alias to `server/` as a whole — th
 - **Parameterized queries only.** No string-concatenated SQL anywhere in `server/db.js` or the route handlers.
 - `prebuild` runs `scripts/generate-seo-files.mjs` and `scripts/generate-well-known.mjs`. The first **rewrites tracked files** (`public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`) and falls back to localhost when `VITE_SITE_URL` is unset — never commit those after a plain local build. `postbuild` prerenders with Puppeteer (`scripts/prerender.mjs`).
 
+## Website updates (v0.10.0)
+
+The site's service worker is registered by `src/main.jsx` itself (`injectRegister: false`), so it also sends `SKIP_WAITING` to a newly installed worker when an older one controls the page. Before v0.10.0 an update waited until every VolunTrack tab was closed. Updates are checked when the app returns to the foreground and hourly; nothing reloads mid-task. If a page opened before a deploy asks for a lazily loaded screen that no longer exists (`vite:preloadError`), it reloads once (at most once a minute). The native apps don't use the service worker.
+
 ## Testing
 
 There is no test suite. CI (`.github/workflows/ci.yml`) runs `npm run lint` and `npm run build` on push and PR to `main`. Verify changes by running the app.
