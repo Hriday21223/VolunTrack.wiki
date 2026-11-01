@@ -88,6 +88,24 @@ Practical consequences:
 | `referral_invite_sends` | who has been mailed the referral offer, so a second send skips them |
 | `site_settings` | global settings: office hours, payment instructions, the `promo_offer`, Blueprint links |
 
+## Tables added in v0.11.0
+
+| Table | Holds |
+| --- | --- |
+| `requirement_completions` | the first time a student met their school's requirement (one row per student per school) |
+| `org_partners` | an organization's partner nonprofits |
+| `push_devices` | app installs that turned on push (FCM or APNs token) |
+| `roster_oauth_states`, `roster_connections`, `roster_sync_sections`, `roster_sync_members` | Google Classroom / Clever imports: consent state, encrypted refresh token, imported classes and their emails |
+| `api_keys` | public API keys (prefix + hash only) |
+| `webhook_endpoints`, `webhook_deliveries` | webhook addresses (encrypted secret) and each delivery attempt |
+
+## Columns added in v0.11.0
+
+- `logs.skills` (text array, private to the student)
+- `users.push_prefs` (JSONB), `organizations.partners_as_places`
+- `supervisor_verifications.supervisor_phone`, `texts_sent`
+- `public_task_attendance_nudges.rating_prompt_sent_at`
+
 ## Tables added in v0.10.0
 
 | Table | Holds |

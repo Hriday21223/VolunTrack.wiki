@@ -38,7 +38,7 @@ Run in an emulator or simulator by opening the native project in Android Studio 
 
 **Java 21 and the SDK.** The Android build needs JDK 21 and the Android SDK. If the terminal's Java is older, point `JAVA_HOME` at a JDK 21 (Homebrew's `/opt/homebrew/opt/openjdk@21`, or Android Studio's bundled one at `/Applications/Android Studio.app/Contents/jbr/Contents/Home`). If Gradle says *SDK location not found*, set `ANDROID_HOME=~/Library/Android/sdk` (or `sdk.dir` in `android/local.properties`).
 
-**Releases.** v0.10.0 (build 1000) is the latest app version. The apps bundle their own copy of the screens, so screen changes (like v0.10.0's shift picker, waivers, volunteer badge and references) reach app users only with a new store release; server changes reach them at once. Links the app makes for others to open (invite links, school join links, the flyer's QR code) use `VITE_SITE_URL`, never the app's own `localhost` origin.
+**Releases.** v0.11.0 (build 1100) is the latest app version. The apps bundle their own copy of the screens, so screen changes (like v0.11.0's goal celebration, skills and notification settings) reach app users only with a new store release; server changes reach them at once. Links the app makes for others to open (invite links, school join links, the flyer's QR code) use `VITE_SITE_URL`, never the app's own `localhost` origin.
 
 **Home-screen widget (Android, v0.8.0).** `HoursWidgetProvider` shows counted hours toward the primary goal and a **+ Log hours** button. The web app feeds it through `ProgressWidgetPlugin`, a Capacitor plugin that lives in the app (registered in `MainActivity` before `super.onCreate`), from `src/lib/widget.js`; signing out clears it. The numbers stay in the app's private SharedPreferences. Widget taps open `voluntrack://app/<path>`, routed by `startNativeApp()`. iOS has no widget yet (it needs a WidgetKit extension, an App Group and a paid Apple team).
 
@@ -50,7 +50,7 @@ Each store rejects a build number it has seen before. To re-upload the same vers
 
 ## Store release
 
-Everything in `docs/STORE_LISTING.md` is prepared: listing copy (with the Play title *VolunTrack: Volunteer Hours* and the 0.10.0 release notes), graphics, Data safety and App Privacy answers, age rating, App Review notes. What remains is the owner checklist:
+Everything in `docs/STORE_LISTING.md` is prepared: listing copy (with the Play title *VolunTrack: Volunteer Hours* and the 0.11.0 release notes), graphics, Data safety and App Privacy answers, age rating, App Review notes. What remains is the owner checklist:
 
 - [ ] Google Play developer account ($25 once). A personal account made after Nov 2023 must run a **closed test with 12 testers for 14 days** before production — start early.
 - [ ] Apple Developer Program ($99/yr).
@@ -62,3 +62,8 @@ Everything in `docs/STORE_LISTING.md` is prepared: listing copy (with the Play t
 **Risks.** Apple guideline 4.2 can reject apps that are only a web wrapper; native features (local reminders, passkeys, biometric lock) help. Users include minors, so both stores' children and data policies apply.
 
 Passkeys in the apps also need `ANDROID_CERT_SHA256` (including the Play App Signing key's fingerprint) and `APPLE_TEAM_ID` set before the website build — see [Configuration](Configuration).
+
+## Push notifications (v0.11.0)
+
+Phone push uses `@capacitor/push-notifications`. Android goes through Firebase Cloud Messaging (`FIREBASE_SERVICE_ACCOUNT` on the server, `android/app/google-services.json` in the app), iPhone straight to Apple (`APNS_KEY`, `APNS_KEY_ID`, `APPLE_TEAM_ID`, `APNS_TOPIC`; the app has the `aps-environment` entitlement and the two `AppDelegate` forwarding methods). The Android app crashes on `register()` without `google-services.json`, so the app only offers push when built with `VITE_NATIVE_PUSH=1` in `.env.app`. Permission is asked only when the person taps *Turn on* in Settings → Notifications.
+

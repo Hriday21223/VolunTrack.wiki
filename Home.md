@@ -4,9 +4,11 @@ A volunteer hour tracker for students, schools, and community organizations. Log
 
 The app is usable with **no backend at all** — everything persists to `localStorage`. Running the Express + Postgres backend adds accounts, school/organization dashboards, public volunteer tasks, hour verification, and everything school-specific.
 
-Current version: **v0.10.0** ([release notes](https://github.com/Hriday21223/VolunTrack/releases/tag/v0.10.0)).
+Current version: **v0.11.0** ([release notes](https://github.com/Hriday21223/VolunTrack/releases/tag/v0.11.0)).
 
-New in v0.10.0: shifts within an event, event waivers (with a parent's agreement by email for minors), a volunteer badge to show staff on the day, written references a student can ask for and put on their portfolio, and an *Hours to check* list where advisers approve or send back hours, with a list of approved places. The website now switches to a new version without every tab being closed.
+New in v0.11.0: a goal-reached celebration, skills on entries, event rating reminders, phone and browser push notifications, and Spanish across the whole app except the admin dashboard. For schools and organizations: impact reports for any dates and by grade, partner lists, class imports from Google Classroom and Clever, texting supervisors, and a public read-only API with signed webhooks ([API](API)).
+
+In v0.10.0: shifts within an event, event waivers (with a parent's agreement by email for minors), a volunteer badge to show staff on the day, written references a student can ask for and put on their portfolio, and an *Hours to check* list where advisers approve or send back hours, with a list of approved places. The website now switches to a new version without every tab being closed.
 
 In v0.9.0: deadline reminders, opportunity alerts, regular shifts, impact reports, award levels, and an easy-read font for students. For schools: class invites with roster grades, group hours, group challenges, adviser notes, a lock date, minimum hours by type, chosen certificate signers, and feedback on the reports students send. For organizations: compare schools, announcements and events for all their schools, school vs school challenges, rule-set templates, and handing an account to a new principal or director.
 
