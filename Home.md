@@ -4,9 +4,11 @@ A volunteer hour tracker for students, schools, and community organizations. Log
 
 The app is usable with **no backend at all** — everything persists to `localStorage`. Running the Express + Postgres backend adds accounts, school/organization dashboards, public volunteer tasks, hour verification, and everything school-specific.
 
-Current version: **v0.11.0** ([release notes](https://github.com/Hriday21223/VolunTrack/releases/tag/v0.11.0)).
+Current version: **v0.12.0** ([release notes](https://github.com/Hriday21223/VolunTrack/releases/tag/v0.12.0)).
 
-New in v0.11.0: a goal-reached celebration, skills on entries, event rating reminders, phone and browser push notifications, and Spanish across the whole app except the admin dashboard. For schools and organizations: impact reports for any dates and by grade, partner lists, class imports from Google Classroom and Clever, texting supervisors, and a public read-only API with signed webhooks ([API](API)).
+New in v0.12.0: hours logged with no signal wait on the device and send themselves later (shown as *Waiting to send*); a check before saving hours that look already logged; a star *Helper Card* for students in Kindergarten to 5th grade (K–4 added to the grade picker); parents can add an emergency phone that an event's organizer sees on the check-in list on the day; organizers can require a parent to come with K–5 volunteers; and the main screens in Vietnamese and Simplified Chinese (emails stay English for those languages for now). For schools: an approval history of who approved, sent back or changed each entry, and an end-of-year packet (one ZIP of reports, certificates and every student's hours report).
+
+In v0.11.0: a goal-reached celebration, skills on entries, event rating reminders, phone and browser push notifications, and Spanish across the whole app except the admin dashboard. For schools and organizations: impact reports for any dates and by grade, partner lists, class imports from Google Classroom and Clever, texting supervisors, and a public read-only API with signed webhooks ([API](API)).
 
 In v0.10.0: shifts within an event, event waivers (with a parent's agreement by email for minors), a volunteer badge to show staff on the day, written references a student can ask for and put on their portfolio, and an *Hours to check* list where advisers approve or send back hours, with a list of approved places. The website now switches to a new version without every tab being closed.
 

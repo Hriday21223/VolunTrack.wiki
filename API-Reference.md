@@ -210,6 +210,8 @@ Invite a friend. A count of friends who joined, never who.
 | `PATCH /api/school/public-tasks/:id/signup/shift` — `{ shiftId, waitlist? }` | the signed-up volunteer |
 | `GET /api/school/hours-review?show=all\|offlist` | school, school_staff (audited) |
 | `POST /api/school/hours-review/:logId` — `approve` \| `reject` + `note` (required to reject, ≤500); `POST /api/school/hours-review-approve` — `{ ids }` (≤100) | school, school_staff |
+| `GET /api/school/approval-history?studentId=&from=&to=&before=&limit=` — newest first, `next` cursor (v0.12.0) | school, school_staff (audited) |
+| `PUT` / `DELETE /api/parent/children/:childId/emergency-contact` — `{ name?, phone }` (v0.12.0) | parent linked to that child |
 | `GET /api/school/public-tasks/:id/badge` | the approved volunteer, before the event is over |
 | `GET /api/school/badge/:code` | public, rate-limited — `{ valid, reason, name, event, checkedIn }` only |
 | `GET`/`POST /api/school/waiver/:token` | public (the parent's one-time link) |

@@ -88,6 +88,18 @@ Practical consequences:
 | `referral_invite_sends` | who has been mailed the referral offer, so a second send skips them |
 | `site_settings` | global settings: office hours, payment instructions, the `promo_offer`, Blueprint links |
 
+## Tables added in v0.12.0
+
+| Table | Holds |
+| --- | --- |
+| `log_events` | approval history: one row each time an entry is approved, sent back, reset by an edit, added by the school or deleted, with who (`by_kind`, `by_user_id`/`by_name`) and the entry's activity, hours and date at that moment. Kept after the entry is deleted; deleted with the student |
+| `emergency_contacts` | one per student: a name and phone a linked parent set (phone encrypted with `APP_ENCRYPTION_KEY` when set). Shown only on an event's check-in list from the day before to the day after |
+
+## Columns added in v0.12.0
+
+- `public_tasks.young_need_parent` (a parent must come with K–5 volunteers), `public_task_signups.parent_coming_name`
+- `users.language` now also allows `vi` and `zh`
+
 ## Tables added in v0.11.0
 
 | Table | Holds |
