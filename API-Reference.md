@@ -203,6 +203,26 @@ Invite a friend. A count of friends who joined, never who.
 
 `POST /api/status/github-webhook` is mounted before `express.json` and verified against `GITHUB_WEBHOOK_SECRET`.
 
+## Added in v0.13.0
+
+| Method + path | Auth |
+| --- | --- |
+| `GET|POST /api/school/public-tasks/:id/kiosk[/:signupId]` — kiosk list; check in/out with the volunteer's PIN, `{ unlock: true }` to unlock | organizer or co-host |
+| `POST|DELETE /api/school/public-tasks/:id/checkout-pin`; `POST /checkout-pin/use` `{ pin }` | organizer / the checked-in volunteer |
+| `POST /api/school/public-tasks/:id/paper-attendance` — `{ entries: [{ userId, inAt, outAt }] }` | organizer or co-host |
+| `GET|POST /api/school/public-tasks/:id/invite-past` | the event's creator |
+| `GET|PUT /api/interests/free-times` | student, volunteer |
+| `POST /api/parent/confirm/:logId` — `{ name }` (K–5) | linked parent |
+| `GET /api/school/calendar/feed` (now also for parents) | student, volunteer, parent |
+| `/api/clubs` — clubs, members, progress, `/:id/assignments`, `/mine/assignments`, `/assignments/:aid/entries/:logId` | school staff / students |
+| `PUT /api/school/staff/:id/club-scope` — `{ clubScoped }` | school (main admin) |
+| `POST /api/organization/partners/:id/signoff-link`; public `GET|POST /api/organization/partner-signoff/:token` | org / the link |
+| `GET /api/organization/partners/report?from=&to=` | org |
+| public `GET|POST /api/supervisor-inbox/:token` | the link |
+| public `GET /api/embed/opportunities?school=|org=` (frameable); `GET /api/embed/code` | anyone / school, school_staff, org |
+| `PUT /api/auth/me/legal` — `{ version }` | any signed-in account |
+| `/api/auth/social/*` — Google / Apple sign-in | public |
+
 ## Added in v0.10.0
 
 | Method + path | Auth |

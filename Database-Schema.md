@@ -88,6 +88,26 @@ Practical consequences:
 | `referral_invite_sends` | who has been mailed the referral offer, so a second send skips them |
 | `site_settings` | global settings: office hours, payment instructions, the `promo_offer`, Blueprint links |
 
+## Tables added in v0.13.0
+
+| Table | Holds |
+| --- | --- |
+| `school_clubs`, `club_members`, `club_advisers` | clubs inside a school, their members and advisers |
+| `club_assignments`, `club_assignment_entries` | a club's hour assignments and the entries students attached |
+| `partner_signoff_links` | hashed one-per-partner links for partner sign-off (30 days) |
+| `supervisor_inbox_links` | hashed links listing one supervisor email's waiting requests (30 days) |
+| `user_social_logins`, `social_login_states`, `social_signup_tickets` | Google / Apple sign-in |
+
+## Columns added in v0.13.0
+
+- `public_task_signups`: `kiosk_pin_hash`, `kiosk_pin_fails`, `checkin_method` (`kiosk`, `paper`, …), `screen_code`, `screen_code_expires_at`
+- `public_tasks`: `min_stay_minutes`, `checkout_pin_hash`, `checkout_pin_expires_at`, `series_id` (weekly series), `past_invited_at`
+- `public_task_attendance_nudges.sign_reminder_sent_at`
+- `users`: `free_times` (JSONB), `club_scoped`, `attendance_alerts_opt_out`, `legal_version`, `legal_accepted_at`
+- `logs`: `parent_confirmed_name`, `parent_confirmed_at`, `parent_confirmed_by`
+- `log_events.by_kind` also allows `partner`
+- Requirements policy `logRules`: `autoApproveSignedInPerson`, `autoApproveMaxHours`; `goals.terms`
+
 ## Tables added in v0.12.0
 
 | Table | Holds |
