@@ -4,7 +4,9 @@ A volunteer hour tracker for students, schools, and community organizations. Log
 
 The app is usable with **no backend at all** — everything persists to `localStorage`. Running the Express + Postgres backend adds accounts, school/organization dashboards, public volunteer tasks, hour verification, and everything school-specific.
 
-Current version: **v0.13.0** ([release notes](https://github.com/Hriday21223/VolunTrack/releases/tag/v0.13.0)).
+Current version: **v0.14.0** ([release notes](https://github.com/Hriday21223/VolunTrack/releases/tag/v0.14.0)).
+
+New in v0.14.0: jobs inside an event (volunteers pick one on their badge and see it when they check in); walk-ins at the door, on their phone or the kiosk with a one-time PIN; the signed hours record emailed to the volunteer; link previews when sharing events and invites; Wallet cards that update themselves (once the Wallet keys are set); a daily email budget; daily database snapshots; and more Spanish, Vietnamese and Chinese.
 
 New in v0.13.0: event check-in and check-out by kiosk PIN, QR code or a check-out PIN, with hours worked out and signed later by the organizer; *When I'm free* and a goal plan for students; sign-up for every date of a weekly event; parents get check-in notices, a family calendar link and can confirm K–5 hours; schools get clubs, club assignments, club-only co-admins and auto-approve rules; organizations get partner sign-off, an hours-by-partner report, a website widget and a weekly district email; supervisors get one inbox link; a *What's new* page; and updated Terms/Privacy that everyone accepts.
 

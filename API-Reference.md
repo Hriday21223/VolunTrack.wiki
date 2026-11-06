@@ -203,6 +203,20 @@ Invite a friend. A count of friends who joined, never who.
 
 `POST /api/status/github-webhook` is mounted before `express.json` and verified against `GITHUB_WEBHOOK_SECRET`.
 
+## Added in v0.14.0
+
+| Method + path | Auth |
+| --- | --- |
+| `GET|PUT /api/school/public-tasks/:id/jobs` — an event's jobs (name, spots, note), and the "note for everyone" | signed in / organizer or co-host |
+| `PUT /api/school/public-tasks/:id/jobs/assign` — `{ signupId, jobId }` | organizer or co-host |
+| `PUT /api/school/public-tasks/:id/jobs/mine` — `{ jobId }` (from the volunteer badge) | the approved volunteer |
+| `PUT /api/school/public-tasks/:id/walkins` — `{ allow }` | organizer or co-host |
+| `POST /api/school/public-tasks/:id/kiosk-walkin` — `{ email }`; answers a 6-digit kiosk PIN shown once | organizer or co-host |
+| `POST /api/school/public-tasks/:id/checkin` — now may answer `walkInOffer`; send `{ walkIn: true }` to join at the door | signed in |
+| `GET /api/wallet/badge/:taskId/google`, `GET /api/wallet/badge/:taskId/apple-link` → `/badge-apple/:token.pkpass` | the approved volunteer |
+| `/api/wallet/apple-ws/v1/...` — Apple's pass web service (register, changed serials, get pass, unregister, log) | `ApplePass` token |
+| `PUT /api/auth/me/tour` — marks a welcome tour as seen | signed in |
+
 ## Added in v0.13.0
 
 | Method + path | Auth |

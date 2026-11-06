@@ -88,6 +88,22 @@ Practical consequences:
 | `referral_invite_sends` | who has been mailed the referral offer, so a second send skips them |
 | `site_settings` | global settings: office hours, payment instructions, the `promo_offer`, Blueprint links |
 
+## Tables added in v0.14.0
+
+| Table | Holds |
+| --- | --- |
+| `public_task_jobs` | an event's jobs: name, spots, note |
+| `wallet_cards` | Wallet cards people added (serial, which wallets, a fingerprint of what they show) so they update themselves |
+| `wallet_apple_devices` | phones registered for Apple pass updates |
+| `email_daily` | emails sent per UTC day, for the daily email budget |
+
+## Columns added in v0.14.0
+
+- `public_task_signups`: `job_id`, `walk_in`
+- `public_tasks`: `everyone_job` (the note for everyone), `allow_walkins`
+- `users.tours_seen`
+- `contact_messages.language`
+
 ## Tables added in v0.13.0
 
 | Table | Holds |
