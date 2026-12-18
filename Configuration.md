@@ -84,6 +84,25 @@ Without the Cloudflare variables a school can still claim a domain and prove own
 | `AUDIT_RETENTION_DAYS` | how long audit events are kept. Minimum 30, default 400 |
 | `AUDIT_HASH_KEY` | pepper for the hashed actor id on audit events. Falls back to `JWT_SECRET` |
 
+## Integrations added since v0.14.0
+
+Each is off until its keys are set; nothing else breaks without them.
+
+| Variable | Purpose |
+| --- | --- |
+| `GOOGLE_STORAGE_CLIENT_ID`, `GOOGLE_STORAGE_CLIENT_SECRET`, `PUBLIC_API_URL` | Google Drive as a school's own storage (OAuth app, `drive.file` scope only). `PUBLIC_API_URL` is the backend's public `/api` address used for the OAuth callback |
+| `MS_STORAGE_CLIENT_ID`, `MS_STORAGE_CLIENT_SECRET` | our multi-tenant Microsoft Entra app (Graph `Sites.Selected`) for one-click SharePoint storage. Without it a school can still use its own Entra app. The secret expires within 2 years |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | card payments through Stripe Checkout; webhook → `POST /api/invoices/stripe-webhook`. **Not set yet** |
+| `BREVO_WEBHOOK_SECRET` | bearer token on Brevo's transactional webhook (`POST /api/email-events/brevo`), so the admin sees delivered / bounced / spam per email |
+| `PROXY_SECRET` | shared with the website's API forwarding, so the backend trusts the client country and IP it passes on and the backend's own address stays hidden |
+| `MONITOR_EMAIL`, `MONITOR_PASSWORD`, `MONITOR_SECRET` | the live-check robot's empty `@test.com` student, for signed-in checks (same values on Render and as GitHub secrets) |
+| `EMAIL_REPLY_TO` | reply-to address (defaults to the sender) |
+| `GOOGLE_OAUTH_CLIENT_ID`/`_SECRET`, `APPLE_SERVICE_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | Sign in with Google / Apple |
+| `GOOGLE_CLASSROOM_CLIENT_ID`/`_SECRET`, `CLEVER_CLIENT_ID`/`_SECRET` | class imports from Google Classroom and Clever |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` or `TWILIO_MESSAGING_SERVICE_SID` | texting supervisors |
+| `FIREBASE_SERVICE_ACCOUNT`, `APNS_KEY`, `APNS_KEY_ID`, `APNS_TOPIC`, `APNS_ENV` | push notifications to the Android and iOS apps |
+| `APPLE_PASS_TYPE_ID`, `APPLE_PASS_CERT`, `APPLE_PASS_CERT_PASSWORD`, `APPLE_WWDR_CERT`, `GOOGLE_WALLET_ISSUER_ID`, `GOOGLE_WALLET_SERVICE_ACCOUNT` | Apple Wallet and Google Wallet cards |
+
 ## Optional
 
 | Variable | Purpose |

@@ -44,6 +44,23 @@ A passkey is a **second factor**, not passwordless sign-in. It stands where a TO
 - Passkeys are bound to `WEBAUTHN_RP_ID` (default: `FRONTEND_URL`'s host, currently the vercel.app domain) **for life**. Moving the site to a new domain strands every passkey; users fall back to password + TOTP and add a new one.
 - The apps can't own passkeys from `https://localhost` / `capacitor://localhost`, so they use `@capgo/capacitor-passkey` with the site's origin. That needs `/.well-known/apple-app-site-association` (`APPLE_TEAM_ID`) and `/.well-known/assetlinks.json` (`ANDROID_CERT_SHA256`), generated at `prebuild` by `scripts/generate-well-known.mjs`. Android reports the app's signing key as the origin, so the backend needs `ANDROID_CERT_SHA256` too.
 
+## Away lock and unlock PIN (v0.15.0+)
+
+When every VolunTrack tab has been hidden for 3 minutes, `src/components/AwayLock.jsx` covers the app until the person signs in again: password, then their second step (`POST /api/auth/reauth`). The lock is shared across tabs through localStorage (`voluntrack:last-active`, `voluntrack:away-locked`) and the page underneath keeps its state. Five wrong tries sign the account out. It is a screen lock; the session token stays valid underneath.
+
+- **Unlock PIN** (Settings): a 4–8 digit PIN (`users.unlock_pin_hash`, bcrypt) opens the lock on its own through `POST /api/auth/reauth/pin`, sharing the same five-try limit. The main admin can remove a forgotten PIN (Admin → Admin team).
+- **Authenticator or passkey alone**: accounts that have one can unlock with just that (`/api/auth/reauth/second-step`). Never an emailed code, since whoever is at the computer may have the inbox open.
+- Accounts with no password (Google, Apple, school SSO) sign in again instead.
+- In the phone apps, a *Keep me signed in* session is already relocked by the app lock, so the away lock steps aside there.
+
+## Devices and security emails (v0.15.0+)
+
+- Sign-in and sign-up requests send `X-Device-Id` (a random id kept on the device). `noteSignIn()` stores a hash of it in `known_devices`. The first sign-in from a new device emails the account, with a one-time link to sign out everywhere.
+- **Where you're signed in** (Settings): devices from the last 60 days, each of which can be signed out (`POST /api/auth/me/devices/:id/sign-out`). Session tokens carry the device key as `dk`; every route that issues a session uses `signToken(user, { extra: sessionClaims(req, user.id) })`.
+- Changing or resetting the password, turning off two-step sign-in, or adding a passkey emails the account (`noteSecurityChange()`).
+- *Sign out of all other devices* and *Download my data* (`GET /api/auth/me/export`) are in Settings.
+- Accounts unused for 18 months become inactive after two warning emails; only our team or the student's school makes one active again, with a PIN the person reads out from their email.
+
 ## App lock (apps only)
 
 *Keep me signed in* stores the session in the iOS Keychain / Android Keystore via `@capgo/capacitor-native-biometric`. `src/components/AppLock.jsx` restores it only after Face ID, fingerprint or the device passcode — before `AuthProvider` mounts — and re-locks after **one minute** in the background. If the box was not ticked, the session is dropped at next launch.

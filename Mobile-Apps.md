@@ -17,6 +17,7 @@ Config is `capacitor.config.json`. Build output in the native folders is gitigno
 - **Welcome screen and app shell** — a native-style first screen and navigation (`src/pages/AppWelcome.jsx`), with icons and splash generated from the existing branding.
 - **Reminders** — the app's WebView has no Notification or PushManager, so enabled reminders are booked ahead as **local notifications** (`@capacitor/local-notifications`), computed by the same `computeNextAt()` as the in-app runner. They are re-booked on edit, launch, day change and sign-out, and use inexact alarms.
 - **Passkeys and app lock** — see [Sign-in and Security](Sign-in-and-Security).
+- **Looks and feels like an app (v0.16.0)** — the app has its own page frame, `src/components/NativeAppLayout.jsx`: a large title that shrinks into a frosted top bar, a back arrow on every page that isn't a tab (and a swipe from the left edge on iPhone), and pull to refresh, which re-opens the page so it loads its data again. `src/lib/nativeUi.js` turns every dimmed dialog into a bottom sheet with a grab handle that a swipe down (or Android's Back) closes, and adds a light haptic to buttons, tabs, switches and the tab bar. Settings is a list of rows, one section per page; Home starts with a goal ring and round shortcuts (`src/components/native/NativeHomeHero.jsx`); Achievements is a grid of badge tiles. Cards are borderless and inset-grouped, fields are filled and 16px (so iPhone doesn't zoom), the font is SF Pro / Roboto, and the floating Help button is hidden on signed-in pages. All of it is scoped under `html.native-app` or `isNativeApp`, so the website is unchanged.
 - `isNativeApp` gates app-only behavior.
 
 ## Rules for app code
@@ -36,9 +37,11 @@ Config is `capacitor.config.json`. Build output in the native folders is gitigno
 
 Run in an emulator or simulator by opening the native project in Android Studio or Xcode after `npm run build:app`.
 
+**Trying the current code in a simulator against the local site.** With the local backend and Vite (`--host`) running, `npx cap run ios --live-reload --host <Mac's Wi-Fi IP> --port 5173` (or `android`) opens the app on a simulator or emulator but loads the pages from the local Vite server, so the local test accounts work and edits show at once. `npx cap sync` afterwards puts the normal bundle back.
+
 **Java 21 and the SDK.** The Android build needs JDK 21 and the Android SDK. If the terminal's Java is older, point `JAVA_HOME` at a JDK 21 (Homebrew's `/opt/homebrew/opt/openjdk@21`, or Android Studio's bundled one at `/Applications/Android Studio.app/Contents/jbr/Contents/Home`). If Gradle says *SDK location not found*, set `ANDROID_HOME=~/Library/Android/sdk` (or `sdk.dir` in `android/local.properties`).
 
-**Releases.** v0.14.0 (build 1400) is the latest app version. The apps bundle their own copy of the screens, so screen changes (like v0.12.0's offline banner, Helper Card and new languages) reach app users only with a new store release; server changes reach them at once. Links the app makes for others to open (invite links, school join links, the flyer's QR code) use `VITE_SITE_URL`, never the app's own `localhost` origin.
+**Releases.** v0.16.0 (build 1600) is the latest app version. The apps bundle their own copy of the screens, so screen changes (like v0.12.0's offline banner, Helper Card and new languages) reach app users only with a new store release; server changes reach them at once. Links the app makes for others to open (invite links, school join links, the flyer's QR code) use `VITE_SITE_URL`, never the app's own `localhost` origin.
 
 **Home-screen widget (Android, v0.8.0).** `HoursWidgetProvider` shows counted hours toward the primary goal and a **+ Log hours** button. The web app feeds it through `ProgressWidgetPlugin`, a Capacitor plugin that lives in the app (registered in `MainActivity` before `super.onCreate`), from `src/lib/widget.js`; signing out clears it. The numbers stay in the app's private SharedPreferences. Widget taps open `voluntrack://app/<path>`, routed by `startNativeApp()`. iOS has no widget yet (it needs a WidgetKit extension, an App Group and a paid Apple team).
 
@@ -50,7 +53,7 @@ Each store rejects a build number it has seen before. To re-upload the same vers
 
 ## Store release
 
-Store screenshots (6 per store, from clean sample data) are in `store-assets/screenshots/iphone/` (1320×2868) and `store-assets/screenshots/play/` (1080×1920). Everything in `docs/STORE_LISTING.md` is prepared: listing copy (with the Play title *VolunTrack: Volunteer Hours* and the 0.13.0 release notes), graphics, Data safety and App Privacy answers, age rating, App Review notes. What remains is the owner checklist:
+Store screenshots (6 per store, from clean sample data) are in `store-assets/screenshots/iphone/` (1320×2868) and `store-assets/screenshots/play/` (1080×1920). Everything in `docs/STORE_LISTING.md` is prepared: listing copy (with the Play title *VolunTrack: Volunteer Hours* and the latest release notes), graphics, Data safety and App Privacy answers, age rating, App Review notes. What remains is the owner checklist:
 
 - [ ] Google Play developer account ($25 once). A personal account made after Nov 2023 must run a **closed test with 12 testers for 14 days** before production — start early.
 - [ ] Apple Developer Program ($99/yr).
