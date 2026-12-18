@@ -203,6 +203,225 @@ Invite a friend. A count of friends who joined, never who.
 
 `POST /api/status/github-webhook` is mounted before `express.json` and verified against `GITHUB_WEBHOOK_SECRET`.
 
+## Added in v0.15.0 and v0.16.0
+
+Each router below is mounted in `server.js`. Paths are relative to the mount. Admin routers need `requireAuth('admin')`; which admin areas they need is in `server/adminPermissions.js` (`RULES`). For `/api/v1`, see [API](API).
+
+### `/api/admin/approvals` — `server/routes/adminApprovals.js`
+The owner's OK for risky admin actions: list, approve (re-runs the saved request with `x-approval-id`), decline, cancel, and which actions need it (`/settings`, main admin only).
+
+`GET /`, `GET /settings`, `PUT /settings`, `POST /:id/decline`, `POST /:id/cancel`
+
+### `/api/admin/chat` — `server/routes/adminChat.js`
+Admin team chat: All admins, private chats, groups and notes to self; messages with replies, reactions, pins, pictures, edit/undo-delete, read receipts, typing and search. Every admin.
+
+`GET /rooms`, `GET /unread`, `GET /messages`, `GET /search`, `POST /messages`, `GET /messages/:id/image`, `POST /messages/:id/pin`, `PATCH /messages/:id`, `POST /messages/:id/reactions`, `DELETE /messages/:id`, `POST /messages/:id/restore`, `POST /typing`, `POST /read`, `DELETE /rooms/:room`, `POST /groups`, `POST /groups/:id/leave`
+
+### `/api/admin/customers` — `server/routes/adminCustomers.js`
+Customer notes and stages (CRM) for schools and organizations, saved filters and bulk email (preview with `dryRun`). Schools area.
+
+`POST /bulk-email`, `GET /bulk-emails`, `GET /summary`, `GET /filters`, `POST /filters`, `DELETE /filters/:filterId`, `GET /:kind/:id`, `GET /:kind/:id/timeline`, `PUT /:kind/:id`, `POST /:kind/:id/notes`, `DELETE /notes/:noteId`
+
+### `/api/admin/desk` — `server/routes/adminDesk.js`
+Co-admin desk: *My work*, away mode, the team handover note, recently viewed, and time off (ask, approve, decline, cancel). Every admin.
+
+`GET /mine`, `PUT /away`, `GET /note`, `PUT /note`, `GET /recent`, `POST /recent`, `DELETE /recent`, `GET /leave`, `POST /leave`, `POST /leave/:id/approve`, `POST /leave/:id/decline`, `POST /leave/:id/cancel`
+
+### `/api/admin/launch` — `server/routes/adminLaunch.js`
+Launch checklist (main admin only); reads facts, never key values.
+
+`GET /`
+
+### `/api/admin/meetings` — `server/routes/adminMeetings.js`
+Admin calendar: meetings with clash checks (409 with `clashes`), *Find the best time* (`/free`) and the invite-email opt-out (`/emails`).
+
+`GET /`, `PUT /emails`, `GET /free`, `POST /`, `PUT /:id`, `DELETE /:id`
+
+### `/api/admin/pay` — `server/routes/adminPay.js`
+Pay for co-admins: emailed check-in code, check in/out, rates and saved rates, team totals, payments outside the app (main admin), each co-admin's own pay.
+
+`GET /me`, `POST /checkin/send`, `POST /checkin`, `POST /checkout`, `GET /team`, `GET /team/:id`, `GET /saved-rates`, `POST /saved-rates`, `DELETE /saved-rates/:id`, `PUT /rates/:id`, `POST /team/:id/shifts`, `PUT /shifts/:shiftId`, `DELETE /shifts/:shiftId`, `POST /team/:id/pay`, `DELETE /payments/:id`
+
+### `/api/admin/roster` — `server/routes/adminRoster.js`
+Help desk roster: weekly shifts and the gaps nobody covers.
+
+`GET /`, `POST /`, `DELETE /:id`
+
+### `/api/admin/search` — `server/routes/adminSearch.js`
+Search people, schools, organizations and events at once, limited to the admin's areas.
+
+`GET /`
+
+### `/api/admin/summary` — `server/routes/adminSummary.js`
+Cron-only jobs (`x-cron-key`, `{ dryRun }`, counts only): the Monday summary email, lifecycle emails and inactive accounts.
+
+`POST /internal/weekly`, `POST /internal/inactive-accounts`, `POST /internal/lifecycle-emails`
+
+### `/api/admin/tasks` — `server/routes/adminTasks.js`
+Team to-do list: tasks with an owner, due date and optional link to a customer, person or Inbox thread.
+
+`GET /`, `POST /`, `PUT /:id`, `POST /:id/:action(done|reopen)`, `DELETE /:id`
+
+### `/api/admin/team` — `server/routes/adminTeam.js`
+Admin team (main admin): invite and remove admins, permissions and presets, lent access, activity log, unlock-PIN removal; `/me` gives every admin their tabs.
+
+`GET /`, `POST /invite`, `DELETE /invite/:id`, `GET /unlock-pin`, `DELETE /unlock-pin/:userId`, `DELETE /:userId`, `GET /me`, `PUT /:userId/permissions`, `POST /:userId/temp-access`, `DELETE /:userId/temp-access/:area`, `GET /activity`, `POST /seen/:tab`, `GET /invite/:token`, `POST /invite/:token`
+
+### `/api/admin/test-accounts` — `server/routes/testAccounts.js`
+Sign in as one of the five live test accounts for 2 hours (two-step sign-in and a 6-digit PIN needed); returns a one-time return ticket.
+
+`GET /`, `PUT /pin`, `POST /sign-in`
+
+### `/api/test-return` — `server/routes/testAccounts.js` (`returnRouter`)
+*Back to admin* from a test session (ticket + PIN, same lock) and the away-lock unlock with that PIN.
+
+`POST /`, `POST /unlock`
+
+### `/api/admin/today` — `server/routes/adminToday.js`
+The Today page counts and the monthly goals (`PUT /goals`, main admin).
+
+`GET /`, `PUT /goals`
+
+### `/api/admin/users` — `server/routes/adminUsers.js`
+Find a user: search, reset code, turn off two-step, change email, pause, notes, history, email log, lists and CSVs, reactivate with a PIN, merge accounts and undo.
+
+`GET /`, `GET /export`, `GET /lists`, `GET /lists/:list`, `GET /:id/history`, `GET /:id`, `POST /:id/notes`, `DELETE /:id/notes/:noteId`, `POST /:id/reset-password`, `POST /:id/two-step-off`, `PUT /:id/email`, `POST /:id/merge/preview`, `POST /:id/merge`, `GET /:id/merges`, `POST /merges/:mergeId/undo`, `POST /:id/pause`, `POST /:id/unpause`, `POST /:id/reactivate/send-pin`, `POST /:id/reactivate`
+
+### `/api/admin/walk-ins` — `server/routes/adminWalkIns.js`
+Walk-in check-in counts and codes stuck on a limit. Events area.
+
+`GET /`
+
+### `/api/api-keys` — `server/routes/apiKeys.js`
+Make, list and revoke public API keys (see [API](API)).
+
+`GET /`, `POST /`, `DELETE /:id`
+
+### `/api/auth/parent-consent` — `server/routes/parentConsent.js`
+Under-13 parent approval: the approval page's info, approve and decline, the parent account set-up link, and the cron reminder job.
+
+`POST /internal/reminders`, `GET /info/:token`, `GET /:token`, `GET /setup/:token`, `POST /setup/:token`, `POST /:token/approve`, `POST /:token/decline`
+
+### `/api/client-errors` — `server/routes/clientErrors.js`
+App error reports from browsers (no user id or IP), the admin list, and the daily error email (cron).
+
+`POST /`, `POST /internal/daily-email`, `GET /admin`, `DELETE /admin/:fingerprint?`
+
+### `/api/comeback` — `server/routes/comeback.js`
+The weekly come-back nudge: the cron trigger, the student's on/off switch in Settings, and the public unsubscribe link.
+
+`POST /internal/run`, `GET /preference`, `PATCH /preference`, `GET /unsubscribe/:token`, `POST /unsubscribe/:token`
+
+### `/api/coupons` — `server/routes/coupons.js`
+Coupons for one named school or organization: make, list, cancel (admin) and redeem (that account only).
+
+`POST /admin`, `GET /admin/:entityType/:entityId`, `POST /admin/:id/void`, `GET /mine`, `POST /redeem`
+
+### `/api/email-events` — `server/routes/emailEvents.js`
+Brevo delivery webhook (`Authorization: Bearer BREVO_WEBHOOK_SECRET`): marks `email_log` rows delivered, bounced, blocked or spam.
+
+`POST /brevo`
+
+### `/api/email-signups` — `server/routes/emailSignups.js`
+Sign up for an opportunity with only an email (no account): the emailed link to confirm or cancel.
+
+`POST /:taskId`, `GET /t/:token`, `POST /t/:token/confirm`, `POST /t/:token/cancel`
+
+### `/api/events` — `server/routes/schoolEvents.js`
+VolunTrack's own events for schools and organizations: the public next event, sign-up, tickets, join page, cancel, and the admin side (events, check-in by scan or PIN, kiosk, waitlist, resend).
+
+`GET /upcoming`, `GET /one/:id`, `GET /admin`, `GET /admin/:id`, `POST /admin`, `PATCH /admin/:id`, `DELETE /admin/:id`, `POST /one/:id/register`, `GET /ticket/:ticket`, `GET /ticket/:ticket/qr.png`, `POST /ticket/:ticket/join`, `POST /ticket/:ticket/cancel`, `GET /admin/:id/registrations`, `POST /admin/:id/checkin/scan`, `POST /admin/:id/checkin/pin`, `POST /admin/:id/registrations/:rid/resend`, `POST /admin/:id/checkin/undo`
+
+### `/api/geo` — `server/routes/geo.js`
+Place search fallback: asks Photon from the server when the browser can't.
+
+`GET /search`
+
+### `/api/goals` — `server/routes/goals.js`
+A student's personal goals, synced whole across devices (GET returns them, PUT replaces them).
+
+`GET /`, `PUT /`
+
+### `/api/help-desk` — `server/routes/helpDesk.js`
+Live help chat (visitor token in `X-Help-Token`), pictures, ratings, help answers (team and per school), and the admin side: take, transfer, notes, live drafts, settings, stats and the attention email (cron).
+
+`GET /status`, `GET /answers`, `POST /chats`, `GET /chats/:id`, `POST /chats/:id/messages`, `GET /chats/:id/images/:messageId`, `POST /chats/:id/rating`, `POST /chats/:id/end`, `PUT /admin/me/on`, `GET /admin/count`, `GET /admin/chats`, `PUT /admin/chats/:id/draft`, `GET /admin/chats/:id/messages`, `POST /admin/chats/:id/take`, `POST /admin/chats/:id/messages`, `POST /admin/chats/:id/transfer`, `GET /admin/agents`, `GET /admin/chats/:id/images/:messageId`, `POST /admin/chats/:id/end`, `GET /admin/settings`, `PUT /admin/settings`, `POST /admin/chats/:id/notes`, `GET /admin/stats`, `GET /admin/attention`, `PUT /admin/attention/email`, `POST /internal/attention-email`, `GET /admin/chats/:id/person`, `POST /admin/chats/:id/person/notes`, `DELETE /admin/chats/:id/person/notes/:noteId`, `GET /admin/answers`, `POST /admin/answers`, `PUT /admin/answers/:id`, `DELETE /admin/answers/:id`, `GET /school/answers`, `POST /school/answers`, `PUT /school/answers/:id`, `DELETE /school/answers/:id`
+
+### `/api/help-feedback` — `server/routes/helpFeedback.js`
+*Was this helpful?* votes on FAQ answers and the admin counts.
+
+`POST /`, `GET /admin`
+
+### `/api/insights` — `server/routes/siteInsights.js`
+Our own site insights (rage and dead clicks, scroll depth, click grid, AI-assistant visits) and the admin report.
+
+`POST /`, `GET /admin`, `GET /admin/heatmap`
+
+### `/api/notifications` — `server/routes/notifications.js`
+The bell: list, mark read, clear one or all.
+
+`GET /`, `POST /read`, `DELETE /:id`, `DELETE /`
+
+### `/api/og` — `server/routes/og.js`
+Share-preview pages and pictures (Open Graph) for join, invite, *volunteer with me*, portfolio, year-in-review and event links.
+
+`GET /join/:code`, `GET /invite/:code`, `GET /with/:code/:taskId`, `GET /p/:slug`, `GET /y/:slug`, `GET /event/:id`
+
+### `/api/portfolio` — `server/routes/portfolio.js`
+Student portfolio: their settings, challenge badges and state, kind words (thank-you notes), and the public portfolio page by slug.
+
+`GET /mine`, `PUT /mine`, `POST /mine/reset`, `GET /challenge-badges`, `POST /challenge-badges`, `GET /kind-words`, `PUT /kind-words`, `GET /challenge-state`, `PUT /challenge-state`, `GET /:slug`
+
+### `/api/push` — `server/routes/push.js`
+Push notifications: register or remove a device, and per-group settings.
+
+`GET /prefs`, `PATCH /prefs`, `POST /devices`, `DELETE /devices`
+
+### `/api/registration-codes` — `server/routes/registrationCodes.js`
+One-time registration codes and club upgrade codes (admin), and event codes (`/admin/event`).
+
+`POST /admin`, `GET /admin`, `POST /admin/:id/revoke`, `POST /admin/upgrade`, `GET /admin/upgrade`, `POST /admin/upgrade/:id/revoke`, `POST /admin/event`, `GET /admin/event`, `POST /admin/event/:id/active`
+
+### `/api/reports` — `server/routes/reports.js`
+Report a task, block an organizer, and the admin's decisions (dismiss, remove, suspend).
+
+`POST /`, `GET /blocks`, `POST /blocks`, `DELETE /blocks/:userId`, `GET /admin`, `POST /admin/:id/resolve`, `POST /admin/users/:id/unsuspend`
+
+### `/api/roster-sync` — `server/routes/rosterSync.js`
+Roster sync: connect Google Classroom, pick courses or Clever sections, sync now, and the cron run.
+
+`GET /status`, `POST /google/start`, `GET /google/callback`, `DELETE /google`, `GET /google/courses`, `GET /clever/sections`, `POST /sync`, `POST /internal/run`
+
+### `/api/school-chat` — `server/routes/schoolChat.js`
+Messages between a student and their school (`/mine…` for students, `/school…` for staff); inactive students use a `x-school-chat-token`.
+
+`GET /mine`, `GET /mine/unread`, `POST /mine/messages`, `GET /school`, `GET /school/unread`, `GET /school/:id`, `POST /school/:id/messages`, `POST /school/:id/close`
+
+### `/api/school/organizers` — `server/routes/organizerProfile.js`
+Organizer profiles: edit your own, read anyone's by id.
+
+`GET /me`, `PUT /me`, `GET /:id`
+
+### `/api/task-photos` — `server/routes/taskPhotos.js`
+A volunteer task's photo: set, remove, and read the file.
+
+`PUT /:taskId`, `DELETE /:taskId`, `GET /file/:photoId`
+
+### `/api/weather` — `server/routes/weather.js`
+Weather for an event's place and day.
+
+`GET /`
+
+### `/api/webhooks` — `server/routes/webhooks.js`
+Webhook endpoints for API customers: add, test, list deliveries, remove.
+
+`GET /`, `POST /`, `PATCH /:id`, `DELETE /:id`, `GET /:id/deliveries`, `POST /:id/test`, `POST /deliveries/:id/resend`
+
+### `/api/year-share` — `server/routes/yearShare.js`
+Year in review: 30-day share links with a preview.
+
+`GET /mine`, `PUT /mine/:year`, `DELETE /mine/:year`, `GET /public/:slug`
+
 ## Added in v0.14.0
 
 | Method + path | Auth |

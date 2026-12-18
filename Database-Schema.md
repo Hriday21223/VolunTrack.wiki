@@ -88,6 +88,121 @@ Practical consequences:
 | `referral_invite_sends` | who has been mailed the referral offer, so a second send skips them |
 | `site_settings` | global settings: office hours, payment instructions, the `promo_offer`, Blueprint links |
 
+## Tables added in v0.15.0 and v0.16.0
+
+All made on boot with `CREATE TABLE IF NOT EXISTS`, like the rest.
+
+### Accounts and security
+
+| Table | Holds |
+| --- | --- |
+| `known_devices` | a hash of each device an account signed in from, its label, first/last seen and `signed_out_at` (*Where you're signed in*) |
+| `signout_links` | one-time, hashed 7-day links in new-sign-in emails that sign out everywhere |
+| `signup_codes` | the 6-digit sign-up email code (bcrypt), tries, and the lifecycle-email fields (`kind`, `language`, `nudge_ok`, `nudged_at`) |
+| `registration_codes` | one-time codes a paid school or organization needs to register (SHA-256 hash + last four), with optional `trial_days` |
+| `upgrade_codes` | one-time club upgrade codes (hashed), with optional `trial_days` |
+| `event_codes` / `event_code_uses` | shared event codes (trial, discount, club upgrade) and who used them |
+| `rate_limit_hits` | the small anti-guessing rate-limit counts that must survive a restart (hashed keys) |
+| `user_blocks` | who blocked which organizer |
+| `content_reports` | reports of volunteer tasks, for Admin → Reports |
+| `family_leave_pins` | one-time codes a parent gives a child to leave the family link |
+| `email_log` | every email sent: address, scrubbed subject, status, provider id; 30 days, never the body |
+
+### Students, families and portfolios
+
+| Table | Holds |
+| --- | --- |
+| `notifications` | bell notices for every account |
+| `portfolios` | a student's public portfolio settings and slug |
+| `kind_words_shown` | thank-you notes a student chose to show on their portfolio |
+| `challenge_badges` | each finished personal challenge's badge, so it follows the student and shows on the portfolio |
+| `school_badges` | badges a student earned from their school's challenges |
+| `school_challenge_members` | who joined a school challenge (kept after it ends) |
+| `school_spotlights` | volunteer of the month, one student per school per month |
+| `school_student_invites` | a school's invite to a student added by email, accepted in Settings before the school sees anything |
+| `family_weekly_goals` | a parent's weekly hours target for a child |
+| `year_shares` | 30-day year-in-review share links (`/y/<slug>`) |
+| `saved_tasks` | opportunities a student saved, and the one reminder they got |
+| `paper_scan_daily` | paper-log photo scans per UTC day, for the site-wide cap |
+
+### Volunteer tasks (event hosts)
+
+| Table | Holds |
+| --- | --- |
+| `task_cohosts` | co-hosts of a task |
+| `task_invites` | friends a student invited to a task (caps invites, checks `invitedBy`) |
+| `task_questions` | public Q&A on a task (*Ask the organizer*) |
+| `task_ratings` | volunteers' ratings of a task; the comment is shown only to its organizer, never with a name |
+| `task_thanks` | the one thank-you message an organizer sent after a task |
+| `organizer_follows` | who follows an organizer, throttled to one email per hour |
+| `public_task_photos` | a task's photo (its random id is the cache key) |
+| `public_task_email_signups` | sign-ups with only an email: hashed link, badge code; deleted 30 days after the event |
+| `public_task_quick_codes` | walk-in quick check-in codes (hashed, 10 minutes, 5 tries) |
+| `public_task_attendance_nudges` | which tasks were asked to mark attendance, so a cron run mails nobody twice |
+
+### Schools, organizations and billing
+
+| Table | Holds |
+| --- | --- |
+| `announcements` | admin and organization announcements: audiences, `send_at`, `show_until`, email counts |
+| `school_chats` / `school_chat_messages` | messages between a student and their school (365 days) |
+| `customer_coupons` | coupons for one named school or organization (hashed code, kind, used on which invoice) |
+| `invoice_reminders` | each invoice reminder sent (invoice, stage, address, status) |
+| `refund_requests` | refunds on cancellation; `lines` freezes how it was worked out |
+| `api_progress_state` | each student's progress at the last daily check, so progress webhooks fire on a change |
+| `api_removals` | records removed since a time, for changes-only API sync |
+
+### VolunTrack's own events
+
+| Table | Holds |
+| --- | --- |
+| `school_events` | our sessions for schools (`audience` schools or orgs): time, place, agenda, capacity, private join link and event code |
+| `school_event_registrations` | sign-ups: hashed ticket and PIN, `confirmed` / `waitlisted`, check-in; deleted 90 days after the event |
+
+### Help and feedback
+
+| Table | Holds |
+| --- | --- |
+| `help_chats` / `help_chat_messages` | live help chats (visitor token hash, helper, rating) and their messages, pictures and team notes; 90 days |
+| `help_answers` | help answers the team (or a school, `school_id`) taught the assistant |
+| `help_feedback` | daily *Was this helpful?* counts per FAQ answer (365 days) |
+| `feedback_items` | bugs and requests from Contact; public only after an admin approves their own wording |
+| `contact_thread_state` | Inbox assignment and status (open / waiting / done) |
+| `client_errors` | grouped app error reports (newest 300, no user id or IP) |
+| `site_insights` | daily site-insight counts (clicks, scroll, AI visits) by page, country and browser; 90 days |
+| `live_check_runs` | the last 200 live-site robot runs and their AI summary |
+
+### Admin panel
+
+| Table | Holds |
+| --- | --- |
+| `admin_invites` | one-time hashed links inviting a new admin |
+| `admin_activity` | every non-GET request by an admin (method, path, status, never a body); 365 days |
+| `admin_temp_access` | an area lent to a co-admin until a date |
+| `admin_approvals` | co-admin requests waiting for the owner's OK (saved request + body hash) |
+| `admin_return_tickets` | one-time tickets back to admin from a test account (sha256) |
+| `admin_user_notes` | private admin notes about an account |
+| `account_merges` | merged accounts and every row moved, so a merge can be undone |
+| `admin_recent_views` | each admin's last 10 *Recently viewed* items |
+| `admin_saved_replies` | shared Inbox replies |
+| `admin_saved_filters` | named Schools / Organizations filters |
+| `admin_customer_info` / `admin_customer_notes` | each customer's stage, last contact and private notes |
+| `admin_bulk_emails` | bulk emails to customers and their sent/failed counts |
+| `admin_tasks` | the team to-do list |
+| `admin_chat_messages`, `admin_chat_reads`, `admin_chat_reactions`, `admin_chat_mentions`, `admin_chat_groups`, `admin_chat_group_members` | team chat: messages (replies, pins, pictures, soft deletes), last read per room, reactions, @mentions and groups |
+| `admin_meetings` / `admin_meeting_attendees` | the admin calendar and who is in each meeting |
+| `admin_roster_shifts` / `admin_roster_reminders` | help desk shifts and the reminders sent for them |
+| `admin_leave_requests` | co-admin time off (half days allowed) |
+| `admin_pay_rates`, `admin_shifts`, `admin_pay_payments`, `admin_checkin_codes` | co-admin pay: rates, checked-in shifts, payments recorded and emailed check-in codes |
+
+## Columns added in v0.15.0 and v0.16.0 (main ones)
+
+- `users`: `account_code` (`VT-USR-…`, from a trigger), `language`, `legal_version` / `legal_accepted_at`, `unlock_pin_hash`, `paused_at` / `paused_reason` / `paused_by`, `last_active_at` and the inactive-account fields (`inactive_warning_stage`, `inactive_deadline`, `inactive_at`, `reactivate_code_hash`), `parental_consent_status` and `parent_consent_reminders`, `setup_token_hash`, `test_login_pin_hash`, `admin_permissions`, `admin_away_at`, `help_desk_on`, `attention_email_opt_out`, `meeting_email_opt_out`, `posting_suspended_at`, `signup_platform`
+- `schools` / `organizations`: `plan` (`club` | `school`), `requirements` (JSONB policy), `referral_code`, `trial_ends_at` / `had_trial_at`, `lock_reason`, `pay_together`, `invoice_reminders_off`, `price_per_school` (organizations), `event_code_id`
+- `invoices`: `charges` (fees and tax), `period_start` / `period_end`, `pay_ahead` / `pay_ahead_batch`, claim fields (`claim_ref`, `claimed_at`, `claim_batch`, `claim_paid_on`, `claim_rejected_at`), `payment_pending_at`, `paid_via`, `card_session_id`, `discount_code`
+- `logs`: `custom_fields`, `proof_storage_id` / `proof_key`, `import_source_id` / `import_attestation`
+- `incidents.published` (automatic incidents start private)
+
 ## Tables added in v0.14.0
 
 | Table | Holds |
